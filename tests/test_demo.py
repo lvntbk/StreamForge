@@ -1,4 +1,5 @@
 """Offline checks for the public release directory."""
+import subprocess
 import unittest
 from pathlib import Path
 from html.parser import HTMLParser
@@ -38,12 +39,24 @@ class DemoTests(unittest.TestCase):
         for folder in ("hls", "sunset"):
             root = ROOT / folder
             master = (root / "master.m3u8").read_text().splitlines()
-            for level in ("360", "720"):
+            reference = None
+            for level in ("360", "720", "1080"):
                 self.assertIn(f"{level}/index.m3u8", master)
                 lines = (root / level / "index.m3u8").read_text().splitlines()
                 self.assertIn("#EXT-X-ENDLIST", lines)
                 segments = [s for s in lines if s and not s.startswith("#")]
                 self.assertTrue(segments)
+                durations = [s for s in lines if s.startswith("#EXTINF:")]
+                if reference is None:
+                    reference = durations
+                self.assertEqual(durations, reference)
+                self.assertEqual(len(segments), len(durations))
+                dimensions = subprocess.check_output([
+                    "ffprobe", "-v", "error", "-select_streams", "v:0",
+                    "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x",
+                    str(root / level / segments[0])
+                ], text=True).splitlines()[0].strip()
+                self.assertEqual(dimensions, f"{int(level) * 16 // 9}x{level}")
                 for segment in segments:
                     self.assertRegex(segment, r"^segment_[0-9]+\.ts$")
                     self.assertGreater((root / level / segment).stat().st_size, 0)

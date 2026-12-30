@@ -121,7 +121,20 @@ Run `python -m http.server 8255 --bind 127.0.0.1 --directory demo` for local tes
 The static gallery uses pre-encoded samples. Files selected by visitors stay
 in their browser. MP4 export downloads the integrity-pinned FFmpeg engine
 from jsDelivr on demand and requires WebAssembly. Conversion is limited to
-100 MB, 120 seconds and 3840 × 2160 pixels by area, with output up to 720p.
+100 MB, 120 seconds and 3840 × 2160 pixels by area, with output up to 1080p.
+Choose 360p, 720p or 1080p and a compression preset. Smaller sources stay at
+their original size or below. Output size can increase for efficient inputs.
+
+The static gallery adds a native 1080p rendition to each sample. The Python
+worker still uses its 360p and 720p profiles. On HLS.js, network presets pace
+delivery of downloaded segments at 1.2, 4 or 20 Mbps and restart automatic
+selection at the current playhead. These are illustrative limits, not cellular
+network measurements. The dashboard samples playback every second and keeps
+30 readings. Segment speed includes simulated delay and browser caching.
+Segment bitrate uses the size and duration of the playing segment. Local files
+show buffer and rendered frame rate only.
+With the server running, use `CHROMIUM_PATH=/usr/bin/chromium python tests/demo_browser.py`
+with Playwright installed to test the dashboard.
 
 After testing and pushing main, run `./scripts/publish-demo.sh` to publish.
 It uses the Git tree from origin/main, ignores local files and skips unchanged

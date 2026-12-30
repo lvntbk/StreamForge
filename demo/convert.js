@@ -5,8 +5,8 @@ async function asset(ext,hash){
  if(!response.ok)throw Error('download');
  return response.arrayBuffer();
 }
-onmessage=async({data:file})=>{
- if(!(file instanceof File) || !file.size || file.size>100e6){
+onmessage=async({data:{file,height,crf}})=>{
+ if(![360,720,1080].includes(height)||![24,28,33].includes(crf)||!(file instanceof File) || !file.size || file.size>100e6){
   postMessage({error:'Geçersiz dosya veya dosya boyutu.'});
   return;
  }
@@ -27,8 +27,8 @@ onmessage=async({data:file})=>{
   });
   ff.exec('-protocol_whitelist','file','-format_whitelist','mov,matroska,webm,avi',
    '-i','input','-t','120','-map_metadata','-1','-map_chapters','-1','-map','0:v:0','-map','0:a:0?','-vf',
-   "scale=w='min(1280,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
-   '-c:v','libx264','-pix_fmt','yuv420p','-preset','ultrafast','-crf','24','-maxrate','4M','-bufsize','8M','-threads','1','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4');
+   `scale=w='min(${height*16/9},iw)':h='min(${height},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2`,
+   '-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf',String(crf),'-maxrate',height===1080?'6M':'4M','-bufsize','8M','-threads','1','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4');
   if(ff.ret!==0)throw Error('encoding');
   const data=ff.FS.readFile('output.mp4');
   postMessage({data},[data.buffer]);
