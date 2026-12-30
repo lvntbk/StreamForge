@@ -4,18 +4,25 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StreamForge · HLS oynatıcı</title>
+<title>StreamForge · Video paneli</title>
 <meta name="theme-color" content="#090d15">
 <link rel="stylesheet" href="player.css">
 <body>
 <header><strong><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="#74ead7" stroke-width="4" stroke-linecap="round"><path d="M3 13v6M11 4v24M19 8v16M27 14v4"/></svg>StreamForge</strong><button id="choose">Video seç</button><a href="https://github.com/lvntbk/StreamForge">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></header>
-<div class="title"><div><small>HLS • VİDEO DEMOSU</small><h1>Dalga hareketi</h1></div><span id="status">Yükleniyor</span></div>
+<div class="title"><div><small>HLS / OYNATMA PANELİ</small><h1>Dalga hareketi</h1></div><span id="status">Yükleniyor</span></div>
 <main>
 <section><video playsinline muted loop poster="poster.jpg" aria-label="Renkli dalga animasyonu"></video>
 <button id="start" aria-label="Videoyu oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 20 12 8 20Z"/></svg></button></section>
 <aside>
 <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>Görüntü kalitesi</h2>
-<nav aria-label="Kalite seçimi"><button aria-pressed="true">Otomatik</button><button aria-pressed="false">360p</button><button aria-pressed="false">720p</button></nav>
+<nav aria-label="Kalite seçimi"><button aria-pressed="true">Otomatik</button><button aria-pressed="false">360p</button><button aria-pressed="false">720p</button><button aria-pressed="false">1080p</button></nav>
+<label for="network">Ağ simülasyonu</label>
+<select id="network" disabled>
+<option value="0">Gerçek bağlantı</option>
+<option value="1.2">3G · 1,2 Mbps</option>
+<option value="4">4G · 4 Mbps</option>
+<option value="20">5G · 20 Mbps</option>
+</select>
 <div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5h5m8 0h5v4m0 6v4h-5m-8 0H3v-4"/></svg>Çözünürlük<b id="res">—</b></div>
 <div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM7 6v12m10-12v12M3 10h4m10 0h4M3 14h4m10 0h4"/></svg>Video kodeği<b>H.264</b></div>
 <div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Kare hızı<b>25 fps</b></div>
@@ -27,13 +34,28 @@
 <div class="row">Çözünürlük <b id="dimensions">—</b></div>
 <div class="row">Süre <b id="length">—</b></div>
 <div class="row">Dosya boyutu <b id="size">—</b></div>
-<p>MP4 · H.264 · En fazla 720p<br>İlk kullanımda yaklaşık 31 MB indirilir.</p>
-<button id="convert" disabled>MP4’e dönüştür</button>
+<label for="resolution">Çıkış çözünürlüğü</label>
+<select id="resolution"><option value="1080">En fazla 1080p</option><option value="720">En fazla 720p</option><option value="360">En fazla 360p</option></select>
+<label for="compression">Sıkıştırma</label>
+<select id="compression"><option value="24">Yüksek kalite</option><option selected value="28">Dengeli</option><option value="33">Küçük dosya</option></select>
+<p>MP4 · H.264 · İlk kullanımda 31 MB indirilir.</p>
+<button id="convert" disabled>Sıkıştır ve MP4 oluştur</button>
 <p id="msg" role="status"></p>
+<div id="comparison" hidden>
+<div class="row">Orijinal <b id="before"></b></div><progress id="inputBar"></progress>
+<div class="row">Çıktı <b id="after"></b></div><progress id="outputBar"></progress>
+</div>
 <a id="save" hidden>MP4 indir</a>
 </aside>
 </main>
-<p id="note">Otomatik modda görüntü kalitesi bağlantı hızına göre ayarlanır. Oynatma sırasında 360p ve 720p arasında geçiş yapabilirsin.</p>
+<p id="note">Ağ profilini değiştirerek otomatik kalitenin farklı hızlara nasıl uyum sağladığını izle.</p>
+<div class="bar"><h2>Oynatma performansı</h2><span>Son 30 saniye</span></div>
+<div class="metrics"><article id="speedCard">Segment hızı<div><output id="speed">—</output> Mbps</div><canvas width="480" height="92" aria-hidden="true"></canvas></article>
+<article id="bitrateCard">Video bit hızı<div><output id="bitrate">—</output> Mbps</div><canvas width="480" height="92" aria-hidden="true"></canvas></article>
+<article id="bufferCard">Tampon<div><output id="buffer">—</output> sn</div><canvas width="480" height="92" aria-hidden="true"></canvas></article>
+<article id="fpsCard">Gösterilen kare<div><output id="fps">—</output> fps</div><canvas width="480" height="92" aria-hidden="true"></canvas></article>
+</div>
+<div class="bar"><h2>Video galerisi</h2></div>
 <div class="gallery" role="group" aria-label="Video galerisi">
 <a class="clip" href="?clip=wave"><img src="poster.jpg" alt=""><span>Dalga hareketi<em>HLS · 16 sn</em></span></a>
 <a class="clip" href="?clip=sunset"><img src="sunset.jpg" alt=""><span>Gün batımı<em>HLS · 12 sn</em></span></a>
@@ -42,4 +64,4 @@
 <input hidden type="file" id="file" accept="video/*">
 <footer><span>© 2026 StreamForge</span><span>Developed by <a href="https://github.com/lvntbk">Levent İnce <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></span></footer>
 <script src="hls.min.js"></script>
-<script src="player.js"></script><script src="local.js"></script></body></html>
+<script src="player.js"></script><script src="metrics.js"></script><script src="local.js"></script></body></html>

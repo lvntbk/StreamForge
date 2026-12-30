@@ -4,12 +4,23 @@
  let source,worker,file,timer;
  const limits='Dönüştürme sınırı 100 MB, 2 dakika ve 8,3 megapiksel.';
  function stop(text=''){
+  el('compression').disabled=el('resolution').disabled=false;
   clearTimeout(timer);
   worker?.terminate();
   worker=null;
-  convert.textContent='MP4’e dönüştür';
+  convert.textContent='Sıkıştır ve MP4 oluştur';
   msg.textContent=text;
  }
+ function clearResult(){
+  el("comparison").hidden=true;
+  if(save.hasAttribute('href'))URL.revokeObjectURL(save.href);
+  save.removeAttribute('href');
+  save.hidden=true;
+ }
+ el('compression').onchange=el('resolution').onchange=()=>{
+  clearResult();
+  if(!convert.disabled)msg.textContent=limits;
+ };
  function openFile(next){
   if(!next)return;
   if(!next.type.startsWith('video/')&&!/\.(mp4|webm|mov|mkv|m4v|avi)$/i.test(next.name)){
@@ -18,19 +29,18 @@
   }
   stop();
   if(source)URL.revokeObjectURL(source);
-  if(save.hasAttribute('href'))URL.revokeObjectURL(save.href);
-  save.removeAttribute('href');
-  save.hidden=true;
+  clearResult();
   convert.disabled=true;
   file=next;
   player?.destroy();
   player=null;
+  localMetrics();
   document.querySelector('aside').hidden=true;
   el('local').hidden=false;
   document.querySelector('.clip[aria-current]')?.removeAttribute('aria-current');
   document.querySelector('small').textContent='YEREL VİDEO';
   document.querySelector('h1').textContent=file.name;
-  el('note').textContent='Video cihazında oynatılır. Sayfayı kapattığında seçim temizlenir.';
+  el('note').textContent='Dosya cihazında kalır. Çözünürlük kaynaktan büyükse video büyütülmez.';
   el('size').textContent=(file.size/1e6).toLocaleString('tr-TR',{maximumFractionDigits:3})+' MB';
   el('dimensions').textContent=el('length').textContent='—';
   start.hidden=false;
@@ -73,9 +83,11 @@
  };
  convert.onclick=()=>{
   if(worker){stop('İptal edildi.');return}
+  clearResult();
   v.pause();
   try{worker=new Worker('convert.js')}
   catch{stop('Dönüştürücü başlatılamadı.');return}
+  el('compression').disabled=el('resolution').disabled=true;
   const current=worker;
   timer=setTimeout(()=>stop('İşlem süresi doldu. Daha kısa bir video dene.'),300000);
   convert.textContent='İptal et';
@@ -86,12 +98,19 @@
    if(data.error)return stop(data.error);
    if(data.status){msg.textContent=data.status;return}
    const result=new Blob([data.data],{type:'video/mp4'});
+   if(save.hasAttribute('href'))URL.revokeObjectURL(save.href);
    save.href=URL.createObjectURL(result);
    save.download=file.name.replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{N} _-]/gu,'_').slice(0,80)+'-streamforge.mp4';
    save.hidden=false;
-   convert.disabled=true;
-   stop('MP4 hazır · '+(result.size/1e6).toFixed(2)+' MB');
+   const diff=(result.size/file.size-1)*100;
+   el('comparison').hidden=false;
+   for(const [id,bar,bytes] of [['before','inputBar',file.size],['after','outputBar',result.size]]){
+    el(id).textContent=(bytes/1e6).toLocaleString('tr-TR',{maximumFractionDigits:3})+' MB';
+    el(bar).max=Math.max(file.size,result.size);
+    el(bar).value=bytes;
+   }
+   stop('MP4 hazır · '+(Math.abs(diff)<0.05?'Boyut aynı':'%'+Math.abs(diff).toLocaleString('tr-TR',{maximumFractionDigits:1})+(diff>0?' daha büyük':' daha küçük')));
   };
-  worker.postMessage(file);
+  worker.postMessage({file,height:Number(el('resolution').value),crf:Number(el('compression').value)});
  };
 })();

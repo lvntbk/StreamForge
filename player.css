@@ -64,3 +64,29 @@ body.over section{outline:3px dashed #74ead7}
 @media(max-width:970px){.gallery{grid-template-columns:1fr 1fr;gap:10px}#pick{grid-column:1/-1;grid-row:1}}
 @media(max-width:600px){.clip{display:block;padding:9px;font-size:14px}.clip img{width:100%}#choose{font-size:12px;padding:9px}header{gap:7px}header a{font-size:12px;padding:7px}strong{font-size:16px;gap:3px}strong svg{width:21px}.gallery em{font-size:12px}h1{padding-top:3px}}
 @media(max-width:370px){header a svg{display:none}}
+label{color:#bfccdf;font-size:14px;font-weight:600;margin:6px 0}
+select{width:100%;background:#0b121f;border:1px solid #344259;border-radius:9px;color:#eef4ff;padding:10px;font:inherit;margin-bottom:6px;color-scheme:dark}
+nav button{padding:11px 3px;font-size:13px}
+.bar{margin:26px 0 14px;color:#f2f5ff}
+.bar span{font:12px monospace;color:#9eafc9}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+article{--accent:#74ead7;border:1px solid #263248;background:linear-gradient(135deg,#151e30,#0d1522);border-radius:16px;min-width:0;padding:16px 19px 10px;color:#b5c3da;font-size:14px}
+#bitrateCard{--accent:#be9bff}
+#bufferCard{--accent:#74bcff}
+#fpsCard{--accent:#ffbc87}
+output{font-size:26px;font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+canvas{display:block;width:100%;height:48px;margin-top:4px}
+.gallery{margin-top:0}
+progress{width:100%;height:10px;accent-color:#74ead7}
+#inputBar{accent-color:#bb9aff}
+#comparison{margin-bottom:14px}
+#local .row{min-height:35px}
+.title{margin-top:26px}
+#note{margin-top:14px}
+@media(max-width:970px){.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){article{padding:12px;font-size:13px}output{font-size:20px}.metrics{gap:10px}.bar h2{font-size:16px}nav{gap:0}nav button{font-size:12px}aside{padding:14px}}
+.metrics.device{grid-template-columns:repeat(2,1fr)}
+.device #speedCard,.device #bitrateCard{display:none}
+#local select:disabled{opacity:.6}
+#local progress{display:block}
+nav button:disabled{opacity:.6;cursor:wait}
