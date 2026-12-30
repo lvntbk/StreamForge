@@ -1,0 +1,42 @@
+name: streamforge-v02
+x-app: &app
+  build: .
+  environment:
+    STREAMFORGE_DATABASE_URL: postgresql://streamforge@db:5432/streamforge
+    PGPASSWORD: ${STREAMFORGE_DB_PASSWORD:?Set STREAMFORGE_DB_PASSWORD in .env}
+  volumes:
+    - media:/data
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: streamforge
+      POSTGRES_USER: streamforge
+      POSTGRES_PASSWORD: ${STREAMFORGE_DB_PASSWORD:?Set STREAMFORGE_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U streamforge -d streamforge"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8010:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+  worker:
+    <<: *app
+    command: ["python", "-m", "streamforge.worker"]
+volumes:
+  pgdata:
+  media:

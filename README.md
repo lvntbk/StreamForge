@@ -1,0 +1,114 @@
+# StreamForge — VOD media pipeline
+
+StreamForge v0.2 is a local video-on-demand engineering demonstration: ingest MP4, queue offline transcoding, generate and validate HLS variants, then stream them in a browser. The original v0.1 pipeline is preserved. This release adds a PostgreSQL queue and live operational metrics.
+
+![Live StreamForge v0.2 dashboard during HLS playback](docs/demo-screenshot.png)
+
+## Capabilities
+
+- MP4 upload (100 MB / 120 seconds, source up to 3840×2160) or original silent FFmpeg demo pattern.
+- Separate API and worker; PostgreSQL persistence with atomic `FOR UPDATE SKIP LOCKED` claiming. SQLite remains the portable fallback.
+- H.264 360p/720p HLS with aligned two-second keyframes, measured segment bandwidth and atomic output publication.
+- HLS.js playback with automatic or manual quality selection. Local assets; no CDN dependency for demo playback.
+- Job history, attempts, retry, recovery from interrupted single-worker jobs, processing time, real segment count/size, database and worker heartbeat.
+- PostgreSQL session advisory lock prevents a second healthy worker instance. Exactly one worker is supported; no distributed fault-tolerance guarantee.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Browser / upload] --> API[FastAPI]
+  API --> Q[(PostgreSQL or SQLite)]
+  API --> S[(Original MP4)]
+  Q --> W[Single Python worker]
+  S --> W
+  W --> F[FFmpeg 360p + 720p]
+  F --> H[(HLS master and segments)]
+  W --> Q
+  H --> API --> P[HLS.js player]
+  Q --> M[Operational dashboard]
+```
+
+The worker claims a queued row atomically, processes the source into a staging directory and publishes only after both variants validate. A failed job can be retried explicitly. On worker restart, interrupted jobs become retryable; already published variants can be reused. Heartbeat age is a liveness hint, not a guarantee of successful encoding. The dashboard reports measurements from the database and files, not mock values.
+
+## Run with Docker Compose (recommended)
+
+```bash
+(umask 077; test -e .env || printf "STREAMFORGE_DB_PASSWORD=%s\n" "$(openssl rand -hex 24)" > .env)
+docker compose up --build -d
+docker compose ps
+```
+
+Open http://localhost:8010. Select **Örnek video üret**, wait for **Hazır**, then **Oynat**. Use the quality selector and inspect the media details. API documentation: http://localhost:8010/docs.
+
+`streamforge-v02` is a distinct Compose project, with separate database/media volumes and port 8010. Existing v0.1 containers, files and volumes are not modified. Data from v0.1 is not automatically imported. `docker compose stop` preserves data. The database password is supplied through a local, ignored .env file. For a previously initialized v0.2 database, use its existing password rather than generating a new one; changing the .env file alone does not rotate the PostgreSQL role password. The DB port is not published, and the API is bound to loopback. Never expose this setup as a public service.
+
+See [BASLAT.md](BASLAT.md) for Turkish WSL instructions and a live demonstration checklist.
+
+## Portable Python mode
+
+Install Python 3.12 and FFmpeg with libx264/ffprobe. Without `STREAMFORGE_DATABASE_URL`, the application uses SQLite and `./data`. Existing SQLite job tables receive an additive schema migration; old rows are preserved. To use PostgreSQL, set that environment variable in both processes and use the same media directory. Use an empty dedicated database for the demo. The app does not silently move SQLite data into PostgreSQL.
+
+```bash
+python -m pip install -r requirements.txt
+python -m uvicorn streamforge.api:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal (same directory):
+
+```bash
+python -m streamforge.worker
+```
+
+Open http://127.0.0.1:8000. Run exactly one worker.
+
+## REST API
+
+| Method | Path | Result |
+|---|---|---|
+| GET | `/api/health` | API/database connectivity |
+| GET | `/api/system` | Queue counts, DB engine, worker heartbeat, published duration, average encode time |
+| POST | `/api/demo` | Generate a synthetic video and queue |
+| POST | `/api/jobs` | Multipart upload (`file`), HTTP 202 |
+| GET | `/api/jobs` | Job history |
+| GET | `/api/jobs/{id}` | Job status and processing timing |
+| GET | `/api/jobs/{id}/media-info` | Actual segment count and size per ready rendition |
+| POST | `/api/jobs/{id}/retry` | Retry failed jobs |
+| GET | `/media/{id}/master.m3u8` | Published master playlist |
+
+## Verification
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+python tests/http_smoke.py
+```
+
+PostgreSQL tests require a **dedicated disposable empty test database**, never an existing deployment. Set `STREAMFORGE_DATABASE_URL` to that database and `STREAMFORGE_TEST_DB=1` before running the same commands. CI configuration includes PostgreSQL 16 and SQLite jobs. The workflow runs on pushes and pull requests.
+
+Optional browser smoke (requires a compatible Chromium with H.264 playback):
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python tests/browser_smoke.py
+```
+
+`CHROMIUM_PATH` may identify installed Chromium. This tests decoded frames at both resolutions, not just selector labels.
+
+See [VERIFY.md](VERIFY.md) for actual verification results and outstanding checks.
+
+## Limits and next milestones
+
+This is a local VOD prototype, not production OTT infrastructure. Only one worker is supported; PostgreSQL claim locking alone does not solve distributed failure recovery. Shared media storage is local, and the player is served by the API. Authentication, quotas, sandboxed FFmpeg, production upload hardening, CDN/object storage, distributed worker leases/fencing, live streaming and network-throttled ABR benchmarking are not implemented. The next milestones should follow measured requirements, not unverified feature claims.
+
+See [SECURITY.md](SECURITY.md) for the security boundary.
+
+## References
+
+- [FFmpeg HLS muxer](https://ffmpeg.org/ffmpeg-formats.html#hls-2)
+- [HLS.js](https://github.com/video-dev/hls.js)
+- [Apple HLS](https://developer.apple.com/documentation/http-live-streaming)
+- [PostgreSQL row locking](https://www.postgresql.org/docs/16/sql-select.html)
+
+HLS.js 1.6.13 is vendored with its Apache-2.0 license. Demo video is generated locally; no copyrighted media is downloaded.
