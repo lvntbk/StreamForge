@@ -3,51 +3,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StreamForge · HLS oynatıcı</title>
+<meta name="theme-color" content="#090d15">
 <style>
-*{box-sizing:border-box}body{background:#090d14;color:#f0f4fb;margin:0 auto;padding:0 5%;max-width:1300px;font:16px/1.6 system-ui,sans-serif}
-header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{padding:24px 0;border-bottom:1px solid #26303c;margin-bottom:48px}
-strong{font-size:21px;letter-spacing:-1px}svg{vertical-align:middle;margin-right:10px}
-a{color:#d0dbe8;text-decoration:none}a:hover{color:#62f1db}
-main{display:grid;grid-template-columns:2.3fr 1fr;gap:24px}
-video,aside{border:1px solid #293341;border-radius:18px;background:#101722;width:100%}
-video{display:block;aspect-ratio:16/9}aside{padding:24px}
-small{color:#72e5db;letter-spacing:2px;font:600 12px monospace}
-h1{font-size:clamp(32px,4vw,50px);letter-spacing:-2px;margin:4px 0 22px;line-height:1.25}
-h2{margin:0;font-size:18px}nav{gap:4px;background:#080e17;padding:5px;border-radius:12px;margin:18px 0 28px}
-button{cursor:pointer;flex:1;background:none;border:0;color:#c8d3e4;font:600 14px system-ui;padding:10px 6px;border-radius:8px}
-button[aria-pressed=true]{background:#74ead7;color:#071823}
-.row{border-top:1px solid #293341;padding:12px 0;color:#acb9cb;font-size:14px}b{color:white;font:15px monospace}
-p,footer{color:#a1aec2;font-size:14px}footer{margin-top:40px;padding:20px 0;border-top:1px solid #26303c;flex-wrap:wrap}
-@media(max-width:850px){main{grid-template-columns:1fr}header{margin-bottom:30px}aside{padding:18px}}
+*{box-sizing:border-box}
+html{min-height:100%;background:radial-gradient(ellipse at 25% 30%,#13192d,transparent 57%),#090d15}
+body{color:#f4f6fd;margin:auto;width:min(90%,1160px);font:15px/1.5 system-ui,sans-serif}
+header,footer,.row,nav,.bar,strong,a,.title,h2{display:flex;align-items:center;gap:10px}
+header,footer,.bar,.title{justify-content:space-between}
+header{height:82px;border-bottom:1px solid #ffffff17}
+strong{font-size:22px;letter-spacing:-1px}
+a{color:#dae2ef;text-decoration:none;gap:6px}
+a:hover{color:#74ead7}
+svg:not([width]){width:18px;height:18px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+a svg:not([width]){width:15px}
+header a{font-size:14px;font-weight:600;border:1px solid #333c4c;padding:8px 15px;border-radius:10px;background:#ffffff05}
+.title{margin:clamp(24px,5vh,56px) 0 22px;align-items:flex-end}
+small{color:#74ead7;letter-spacing:2px;font:600 12px monospace}
+h1{font-size:clamp(31px,4vw,46px);line-height:1.15;letter-spacing:-1.8px;margin:7px 0 0}
+#status{display:flex;align-items:center;gap:9px;color:#bfcadc;font-size:13px;padding-bottom:5px}
+#status:before{content:"";border-radius:50%;width:7px;height:7px;background:#8997b0}
+#status.active:before{background:#74ead7;box-shadow:0 0 0 4px #74ead714}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,28vw,350px);gap:24px;align-items:start}
+section,aside{border:1px solid #ffffff1c;border-radius:18px;overflow:hidden}
+section{position:relative;box-shadow:0 16px 56px #02071466;background:#070c20}
+video{display:block;width:100%;aspect-ratio:16/9}
+button{cursor:pointer;color:inherit;border:none;font:600 14px system-ui}
+#start{position:absolute;inset:0;margin:auto;width:clamp(56px,6vw,76px);aspect-ratio:1;height:fit-content;padding:0;background:#0b1127b8;backdrop-filter:blur(14px);border:1px solid #ffffff80;border-radius:50%;transition:transform .2s}
+#start:hover{transform:scale(1.07)}
+#start svg:not([width]){display:block;width:40%;height:auto;fill:white;stroke:white;margin:30% auto}
+aside{background:linear-gradient(145deg,#171f30,#101622);padding:clamp(18px,2vw,26px);align-self:stretch;display:flex;flex-direction:column}
+h2{margin:0;font-size:18px;letter-spacing:-.4px}
+h2 svg{color:#74ead7}
+nav{gap:4px;background:#080e19;padding:5px;border-radius:12px;margin:16px 0 10px}
+nav button{flex:1;background:none;color:#c8d3e4;padding:11px 6px;border-radius:8px}
+nav button:hover{background:#ffffff12}
+nav button[aria-pressed=true]{background:#74ead7;color:#071823}
+.row{flex:1;border-bottom:1px solid #ffffff13;color:#bac6da;font-size:14px;min-height:42px}
+.row:last-child{border:none}
+.row svg{color:#899cb9}
+b{color:#f4f7ff;font:14px monospace;margin-left:auto}
+p,footer{color:#a6b3ca;font-size:14px}
+p{margin:20px 0 0}
+footer{margin-top:36px;padding:22px 0;border-top:1px solid #ffffff17;font-size:13px;flex-wrap:wrap}
+footer a{display:inline-flex;font-weight:600}
+@media(max-width:970px){main{grid-template-columns:1fr;gap:16px}body{max-width:740px}.row{min-height:44px}header{height:70px}}
+@media(max-width:540px){strong{font-size:19px;gap:6px}header a{padding:6px 10px}.title{margin:25px 0 16px;align-items:center;position:relative}#status{position:absolute;right:0;top:2px;font-size:12px}small{font-size:11px}footer{margin-top:24px;justify-content:center}p{font-size:13px}section,aside{border-radius:14px}}
 </style>
-<header><strong><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="#74ead7" stroke-width="4" stroke-linecap="round"><path d="M3 13v6M11 4v24M19 8v16M27 14v4"/></svg>StreamForge</strong><a href="https://github.com/lvntbk/StreamForge">GitHub ↗</a></header>
-<small>HLS · VOD DEMOSU</small><h1>Dalga hareketi</h1>
-<main><section><video controls playsinline muted loop poster="poster.jpg" aria-label="Renkli dalga animasyonu"></video>
-<p id="note">Oynatmayı başlatıp kaliteyi değiştir. Otomatik modda oynatıcı bağlantı hızına göre seçim yapar.</p></section>
-<aside><h2>Görüntü kalitesi</h2><nav aria-label="Kalite seçimi"><button aria-pressed="true">Otomatik</button><button aria-pressed="false">360p</button><button aria-pressed="false">720p</button></nav>
-<div class="row">Çözünürlük <b id="res">—</b></div>
-<div class="row">Video kodlayıcı <b>H.264</b></div>
-<div class="row">Kare hızı <b>25 fps</b></div>
-<div class="row">Segment süresi <b>2 sn</b></div>
-<div class="row">Video süresi <b>16 sn</b></div>
-</aside></main>
-<footer>StreamForge v0.2 ile önceden dönüştürülmüş sessiz örnek video.<a href="HLS-LICENSE.txt">HLS.js lisansı ↗</a></footer>
+<body>
+<header><strong><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="#74ead7" stroke-width="4" stroke-linecap="round"><path d="M3 13v6M11 4v24M19 8v16M27 14v4"/></svg>StreamForge</strong><a href="https://github.com/lvntbk/StreamForge">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></header>
+<div class="title"><div><small>HLS • VİDEO DEMOSU</small><h1>Dalga hareketi</h1></div><span id="status">Yükleniyor</span></div>
+<main>
+<section><video playsinline muted loop poster="poster.jpg" aria-label="Renkli dalga animasyonu"></video>
+<button id="start" aria-label="Videoyu oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 20 12 8 20Z"/></svg></button></section>
+<aside>
+<h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>Görüntü kalitesi</h2>
+<nav aria-label="Kalite seçimi"><button aria-pressed="true">Otomatik</button><button aria-pressed="false">360p</button><button aria-pressed="false">720p</button></nav>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5h5m8 0h5v4m0 6v4h-5m-8 0H3v-4"/></svg>Çözünürlük<b id="res">—</b></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM7 6v12m10-12v12M3 10h4m10 0h4M3 14h4m10 0h4"/></svg>Video kodeği<b>H.264</b></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Kare hızı<b>25 fps</b></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7v10H3zM14 7h7v10h-7z"/></svg>Segment süresi<b>2 sn</b></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2"/></svg>Video süresi<b>16 sn</b></div>
+</aside>
+</main>
+<p id="note">Otomatik modda görüntü kalitesi bağlantı hızına göre ayarlanır. Oynatma sırasında 360p ve 720p arasında geçiş yapabilirsin.</p>
+<footer><span>© 2026 StreamForge</span><span>Developed by <a href="https://github.com/lvntbk">Levent İnce <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></span></footer>
 <script src="hls.min.js"></script>
 <script>
-const v=document.querySelector('video'),buttons=[...document.querySelectorAll('button')],master='hls/master.m3u8';
+const v=document.querySelector('video'),buttons=[...document.querySelectorAll('nav button')],master='hls/master.m3u8';
 v.onresize=()=>{if(v.videoHeight)document.querySelector('#res').textContent=v.videoWidth+' × '+v.videoHeight};
+const start=document.querySelector('#start'), statusText=document.querySelector('#status');
+function state(label,active=false){
+ statusText.textContent=label;
+ statusText.classList.toggle('active',active);
+}
+start.onclick=()=>v.play().catch(()=>state('Oynatılamadı'));
+v.onclick=()=>{if(!start.hidden)start.click()};
+v.onplay=()=>{start.hidden=true;v.controls=true};
+v.onplaying=()=>state('Oynatılıyor',true);
+v.onpause=()=>state('Duraklatıldı');
+v.onwaiting=()=>state('Yükleniyor');
+v.onloadeddata=()=>{if(!start.hidden)state('Hazır',true)};
 let player;
 if(window.Hls && Hls.isSupported()){
  player=new Hls({capLevelToPlayerSize:false});player.loadSource(master);player.attachMedia(v);
- player.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)document.querySelector('#note').textContent='Video yüklenemedi. Sayfayı yenileyip tekrar dene.'});
+ player.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal){state('Bağlantı hatası');start.hidden=true;document.querySelector('#note').textContent='Video yüklenemedi. Sayfayı yenileyip tekrar dene.'}});
 }else if(v.canPlayType('application/vnd.apple.mpegurl')) v.src=master;
-else {document.querySelector('#note').textContent='Bu tarayıcı HLS oynatmayı desteklemiyor.';buttons.forEach(b=>b.disabled=true)}
+else {start.hidden=true;state("Desteklenmiyor");document.querySelector('#note').textContent='Bu tarayıcı HLS oynatmayı desteklemiyor.';buttons.forEach(b=>b.disabled=true)}
 buttons.forEach((b,i)=>b.onclick=()=>{
  buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));
- if(player){player.currentLevel=i-1;return}
+ if(player){
+  player.currentLevel=i-1;
+  return
+ }
  const time=v.currentTime,paused=v.paused;
  v.onloadedmetadata=()=>{v.currentTime=time;if(!paused)v.play()};
  v.src=[master,'hls/360/index.m3u8','hls/720/index.m3u8'][i]
 });
-</script></html>
+</script></body></html>
