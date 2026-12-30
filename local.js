@@ -1,9 +1,10 @@
 (()=>{
  const el=id=>document.getElementById(id);
  const input=el('file'),convert=el('convert'),save=el('save'),msg=el('msg');
- let source,worker,file;
- const limits='Dönüştürme sınırı 100 MB ve 2 dakika.';
+ let source,worker,file,timer;
+ const limits='Dönüştürme sınırı 100 MB, 2 dakika ve 8,3 megapiksel.';
  function stop(text=''){
+  clearTimeout(timer);
   worker?.terminate();
   worker=null;
   convert.textContent='MP4’e dönüştür';
@@ -40,13 +41,16 @@
   v.setAttribute('aria-label',file.name);
   state('Yükleniyor');
   v.onloadedmetadata=()=>{
-   if(!v.videoWidth){v.onerror();return}
+   if(!v.videoWidth || !v.videoHeight){v.onerror();return}
    el('dimensions').textContent=v.videoWidth+' × '+v.videoHeight;
    el('length').textContent=v.duration.toLocaleString('tr-TR',{maximumFractionDigits:2})+' sn';
-   convert.disabled=file.size>100e6||!Number.isFinite(v.duration)||v.duration>120;
+   convert.disabled=!file.size || file.size>100e6 || !Number.isFinite(v.duration) ||
+    v.duration<=0 || v.duration>120 || v.videoWidth*v.videoHeight>3840*2160;
    msg.textContent=limits;
   };
   v.onerror=()=>{
+   stop();
+   v.pause();
    state('Açılamadı');
    start.hidden=true;
    convert.disabled=true;
@@ -70,16 +74,20 @@
  convert.onclick=()=>{
   if(worker){stop('İptal edildi.');return}
   v.pause();
-  worker=new Worker('convert.js');
+  try{worker=new Worker('convert.js')}
+  catch{stop('Dönüştürücü başlatılamadı.');return}
+  const current=worker;
+  timer=setTimeout(()=>stop('İşlem süresi doldu. Daha kısa bir video dene.'),300000);
   convert.textContent='İptal et';
   msg.textContent='Dönüştürücü yükleniyor…';
-  worker.onerror=()=>stop('Dönüştürme başarısız. Daha küçük bir video dene.');
+  worker.onerror=()=>worker===current && stop('Dönüştürme başarısız. Daha küçük bir video dene.');
   worker.onmessage=({data})=>{
+   if(current!==worker)return;
    if(data.error)return stop(data.error);
    if(data.status){msg.textContent=data.status;return}
    const result=new Blob([data.data],{type:'video/mp4'});
    save.href=URL.createObjectURL(result);
-   save.download=file.name.replace(/\.[^.]*$/,'')+'-streamforge.mp4';
+   save.download=file.name.replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{N} _-]/gu,'_').slice(0,80)+'-streamforge.mp4';
    save.hidden=false;
    convert.disabled=true;
    stop('MP4 hazır · '+(result.size/1e6).toFixed(2)+' MB');
