@@ -112,3 +112,18 @@ See [SECURITY.md](SECURITY.md) for the security boundary.
 - [PostgreSQL row locking](https://www.postgresql.org/docs/16/sql-select.html)
 
 HLS.js 1.6.13 is vendored with its Apache-2.0 license. Demo video is generated locally; no copyrighted media is downloaded.
+
+## Static player demo
+
+[Open the GitHub Pages player](https://lvntbk.github.io/StreamForge/). Edit
+`demo/` on `main`. The `gh-pages` branch is a release copy of that directory.
+Run `python -m http.server 8255 --bind 127.0.0.1 --directory demo` for local testing.
+The static gallery uses pre-encoded samples. Files selected by visitors stay
+in their browser. MP4 export downloads the integrity-pinned FFmpeg engine
+from jsDelivr on demand and requires WebAssembly. Conversion is limited to
+100 MB, 120 seconds and 3840 × 2160 pixels by area, with output up to 720p.
+
+After testing and pushing main, run `./scripts/publish-demo.sh` to publish.
+It uses the Git tree from origin/main, ignores local files and skips unchanged
+releases. Everything committed under `demo/` is public. Keep private media,
+configuration, test fixtures and credentials outside that directory.
