@@ -1,6 +1,6 @@
 // Cache only interface assets. Exclude private files, media and external requests.
 const prefix='streamforge-'+self.registration.scope+'-';
-const cacheKey=prefix+'studio-5';
+const cacheKey=prefix+'studio-6';
 const shell=['./','player.css','studio.css','player.js','local.js','mix.js','inter.woff2','inter-ext.woff2','panels.js','studio.js','timeline.js','sunset/strip.jpg','hls/strip.jpg','language.js','metrics.js',
  'convert.js','hls.min.js','app.webmanifest','icon.svg','icon-192.png','icon-512.png','poster.jpg','sunset.jpg'];
 const allowed=new Set(shell.map(path=>new URL(path,self.registration.scope).href));
@@ -15,7 +15,6 @@ self.addEventListener('activate',event=>{
 self.addEventListener('fetch',event=>{
  const request=event.request;
  const url=new URL(request.url);
- url.search='';
  if(request.mode==='navigate' && url.href===self.registration.scope+'index.html')url.href=self.registration.scope;
  if(request.method!=='GET'||!allowed.has(url.href))return;
  event.respondWith((async()=>{

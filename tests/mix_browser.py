@@ -26,13 +26,37 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             page.click("#compose")
             page.wait_for_selector("#watch:enabled")
     page.wait_for_selector("#parts li:nth-child(2)")
-    page.fill("#caption", "Merhaba")
+    requests = []
+    page.on("request", lambda request: requests.append((request.method, request.url)))
+    page.context.set_offline(False)
+    page.locator("#caption").press_sequentially("Merhaba")
     page.click("#undo")
     assert page.input_value("#caption") == ""
     page.click("#redo")
     assert page.input_value("#caption") == "Merhaba"
+    page.click("#clearCaption")
+    assert page.input_value("#caption") == ""
+    page.click("#undo")
+    assert page.input_value("#caption") == "Merhaba"
+
+    def preview():
+        return page.locator("#scene").evaluate("canvas => canvas.toDataURL()")
+
+    without_logo = preview()
     page.set_input_files("#imageFile", "demo/icon-192.png")
     page.wait_for_selector("#unbrand:enabled")
+    with_logo = preview()
+    assert with_logo != without_logo
+    assert page.inner_text("#logoName") == "icon-192.png"
+    page.click("#unbrand")
+    assert preview() == without_logo
+    page.click("#undo")
+    assert preview() == with_logo
+    page.click("#redo")
+    assert preview() == without_logo
+    page.set_input_files("#imageFile", "demo/icon-192.png")
+    page.wait_for_selector("#unbrand:enabled")
+    assert preview() == with_logo
     assert page.evaluate("document.querySelector('#mix').scrollWidth <= document.querySelector('#mix').clientWidth")
     page.click("#renderMix")
     page.wait_for_selector("#mixSave")
@@ -45,6 +69,11 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert pixels[channel] > 180 and max(pixels[1::3]) > 180
     page.click("#exitMix")
     wait_for(page, "document.querySelector('#caption').value === ''")
+
+    unexpected = [(method, url) for method, url in requests if method != "GET" or not (
+        url.startswith("blob:") or url == "http://127.0.0.1:8255/icon.svg"
+    )]
+    assert not unexpected, unexpected
     assert not errors, errors
     print(dl.value.suggested_filename)
     browser.close()

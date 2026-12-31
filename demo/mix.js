@@ -5,6 +5,7 @@ function openMix(file,startAt,endAt,muted){
  const fields=['caption','face','ink','placement','corner'];
  const urls=[],past=[],future=[];
  let state={clips:[],caption:'',face:'sans-serif',ink:'#ffffff',placement:'0.86',corner:'right',logo:null};
+ let editingCaption=false;
  let active,audio,dest,recorder,frame,busy=false,loading=false,closed=false;
  const supported=window.MediaRecorder&&canvas.captureStream&&window.AudioContext;
  const mime=supported&&['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
@@ -21,7 +22,11 @@ function openMix(file,startAt,endAt,muted){
   $('watch').disabled=loading||!state.clips.length;
   $('watch').textContent=busy?'Durdur':'Önizle';
   $('renderMix').disabled=!mime||busy||loading||!state.clips.length;
+  $('clearCaption').disabled=!state.caption;
   $('unbrand').disabled=!state.logo;
+  $('brand').textContent=state.logo?'Logoyu değiştir':'+ Logo';
+  $('logoName').hidden=!state.logo;
+  $('logoName').textContent=state.logo?.name??'';
   $('corner').disabled=!state.logo;
   $('appendClip').disabled=state.clips.length>=5;
  }
@@ -35,7 +40,7 @@ function openMix(file,startAt,endAt,muted){
   }
   const unit=Math.min(w,h);
   if(state.logo){
-   const img=state.logo,k=unit*.2/Math.max(img.width,img.height);
+   const img=state.logo.image,k=unit*.2/Math.max(img.width,img.height);
    const x=state.corner==='left'?w*.04:w*.96-img.width*k;
    ctx.globalAlpha=.85;
    ctx.drawImage(img,x,state.corner==='bottom'?h*.96-img.height*k:h*.04,img.width*k,img.height*k);
@@ -72,11 +77,28 @@ function openMix(file,startAt,endAt,muted){
   if(!mime)status('Bu tarayıcı kayıt desteklemiyor.');
  }
  function change(patch){
+  editingCaption=false;
   if(state.clips.length)past.push(state);
   if(past.length>24)past.shift();
   future.length=0;state={...state,...patch};refresh();
  }
- for(const key of fields)$(key).oninput=()=>change({[key]:$(key).value});
+ for(const key of fields.filter(key=>key!=='caption')){
+  $(key).onchange=()=>change({[key]:$(key).value});
+ }
+ $('caption').oninput=()=>{
+  const caption=$('caption').value;
+  if(caption===state.caption)return;
+  if(!editingCaption){
+   change({caption});
+   editingCaption=true;
+   return;
+  }
+  state={...state,caption};
+  controls();
+  draw();
+ };
+ $('caption').onblur=()=>{editingCaption=false};
+ $('clearCaption').onclick=()=>change({caption:''});
  $('undo').onclick=()=>{future.push(state);state=past.pop();refresh()};
  $('redo').onclick=()=>{past.push(state);state=future.pop();refresh()};
  function add(f,start=0,end){
@@ -110,19 +132,37 @@ function openMix(file,startAt,endAt,muted){
  $('appendClip').onclick=()=>$('extra').click();
  $('extra').onchange=e=>{add(e.target.files[0]);e.target.value=''};
  $('brand').onclick=()=>$('imageFile').click();
- $('imageFile').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';
-  if(!f)return;
+ const logoStatus=text=>$('logoStatus').textContent=text;
+ $('imageFile').onchange=async event=>{
+  const file=event.target.files[0];
+  event.target.value='';
+  if(!file)return;
+  logoStatus('');
   loading=true;controls();
+  let source;
   try{
-   if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>3e6)throw Error();
-   const logo=await createImageBitmap(f);
-   if(closed||logo.width*logo.height>8e6){logo.close();throw Error()}
-   change({logo});
-  }catch{if(!closed)status('PNG, JPG veya WebP seç. En fazla 3 MB ve 8 megapiksel.')}
-  finally{if(!closed){loading=false;controls()}}
+   const validTypes=['image/png','image/jpeg','image/webp'];
+   if(file.size>3e6||!(validTypes.includes(file.type)||(!file.type&&/\.(png|jpe?g|webp)$/i.test(file.name))))throw Error();
+   source=URL.createObjectURL(file);
+   const image=new Image();
+   image.src=source;
+   await image.decode();
+   if(closed)return;
+   if(!image.naturalWidth||image.naturalWidth*image.naturalHeight>8e6)throw Error();
+   const scale=Math.min(1,256/Math.max(image.naturalWidth,image.naturalHeight));
+   const thumbnail=document.createElement('canvas');
+   thumbnail.width=Math.max(1,Math.round(image.naturalWidth*scale));
+   thumbnail.height=Math.max(1,Math.round(image.naturalHeight*scale));
+   thumbnail.getContext('2d').drawImage(image,0,0,thumbnail.width,thumbnail.height);
+   change({logo:{image:thumbnail,name:file.name}});
+  }catch{
+   if(!closed)logoStatus('PNG, JPG veya WebP seç. En fazla 3 MB ve 8 megapiksel.');
+  }finally{
+   if(source)URL.revokeObjectURL(source);
+   if(!closed){loading=false;controls()}
+  }
  };
- $('unbrand').onclick=()=>change({logo:null});
+ $('unbrand').onclick=()=>{logoStatus('');change({logo:null})};
  function stop(done=false){
   busy=false;cancelAnimationFrame(frame);active?.pause();
   if(recorder){
@@ -192,7 +232,9 @@ function openMix(file,startAt,endAt,muted){
    node.onclick=node.onchange=node.oninput=null;
   }
   $('parts').replaceChildren();dialog.onclose=null;
+  $('caption').onblur=null;
   $('caption').value='';
+  logoStatus('');
   canvas.width=canvas.height=1;
   state.clips=[];past.length=future.length=0;active=null;state.logo=null;
   urls.forEach(u=>URL.revokeObjectURL(u));

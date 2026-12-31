@@ -198,3 +198,9 @@ body[data-view=edit] #trim{margin-top:16px}
 #caption,#compose{width:100%}
 #ink{min-width:40px;height:36px}
 #mix p{font-size:13px;line-height:1.5}
+#mix{scroll-padding-top:min(34vh,240px)}
+#scene{max-height:min(28dvh,200px);pointer-events:none}
+#caption{min-width:0;font-size:16px}
+#clearCaption{flex-shrink:0}
+#logoName{overflow-wrap:anywhere}
+#logoStatus:empty{display:none}
