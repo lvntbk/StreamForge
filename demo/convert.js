@@ -5,12 +5,13 @@ async function asset(ext,hash){
  if(!response.ok)throw Error('download');
  return response.arrayBuffer();
 }
-onmessage=async({data:{file,height,crf,format,begin,end,rotation,crop,mute}})=>{
+onmessage=async({data:{file,height,crf,targetMB=0,format,begin,end,rotation,crop,mute}})=>{
  if(![360,720,1080].includes(height)||![24,28,33].includes(crf)||!(file instanceof File) || !file.size || file.size>100e6){
   postMessage({error:'Geçersiz dosya veya dosya boyutu.'});
   return;
  }
- if(!['mp4','mp3','gif'].includes(format)||![0,90,180,270].includes(rotation)||
+ if(![0,10,25,50].includes(targetMB)||(targetMB!==0&&format!=='mp4')||
+    !['mp4','mp3','gif'].includes(format)||![0,90,180,270].includes(rotation)||
     !['original','square','wide','portrait'].includes(crop)||!Number.isFinite(begin)||
     !Number.isFinite(end)||begin<0||end>120||end<=begin||(format==='gif'&&end-begin>10)){
   postMessage({error:'Geçersiz düzenleme ayarları.'});
@@ -52,8 +53,17 @@ onmessage=async({data:{file,height,crf,format,begin,end,rotation,crop,mute}})=>{
    args.push('-map','0:v:0','-vf',filters.join(','));
    if(gif)args.push('-an','-loop','0');
    else{
-    args.push('-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf',String(crf),
-     '-maxrate',height===1080?'6M':'4M','-bufsize','8M','-threads','1','-movflags','+faststart');
+    args.push('-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast');
+    if(targetMB){
+     // Decimal MB. Reserve 6% for container overhead and a half-second VBV burst.
+     const budget=targetMB*8000*0.94;
+     const videoKbps=Math.floor((budget-(mute?0:128*duration))/(duration+0.5));
+     const rate=Math.min(videoKbps,height===1080?12000:height===720?6000:3000);
+     args.push('-crf','20','-maxrate',rate+'k','-bufsize',Math.floor(rate/2)+'k');
+    }else{
+     args.push('-crf',String(crf),'-maxrate',height===1080?'6M':'4M','-bufsize','8M');
+    }
+    args.push('-threads','1','-movflags','+faststart');
     if(mute)args.push('-an');
     else args.push('-map','0:a:0?','-c:a','aac','-b:a','128k');
    }
@@ -63,6 +73,11 @@ onmessage=async({data:{file,height,crf,format,begin,end,rotation,crop,mute}})=>{
   if(ff.ret!==0){
    if(format==='mp3'){postMessage({error:'Ses çıkarılamadı. Ses kanalı olan bir video seç.'});return}
    throw Error('encoding');
+  }
+  // Never truncate the clip or offer an oversized download.
+  if(targetMB&&ff.FS.stat(target).size>targetMB*1e6){
+   postMessage({error:'Boyut sınırı aşıldı. Klibi kısalt veya daha yüksek bir sınır seç.'});
+   return;
   }
   const data=ff.FS.readFile(target);
   if(!data.length)throw Error('empty');

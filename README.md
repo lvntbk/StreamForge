@@ -149,7 +149,16 @@ center cropping and audio removal apply during export. The playback speed
 control (0.5–2×) only changes the preview. **Kare al** saves the current source
 frame as JPEG. Fullscreen and picture-in-picture depend on browser support.
 
+- **Paylaşım ayarı** offers Instagram Reels, TikTok and YouTube Shorts
+  (centered 9:16 MP4, up to 1080 pixels tall) and WhatsApp (original
+  aspect, up to 720 pixels tall, 10 MB cap). These are app defaults.
+  Presets preserve trim, rotation and mute. No video is posted automatically.
 - MP4 supports rotation, crop, mute, resolution and compression controls.
+  Select **Hedef boyut** to cap MP4 output at 10, 25 or 50 decimal MB.
+  The encoder adjusts video bitrate for the selected duration and reserves
+  space for audio unless muted. Files can be smaller than the cap. If the
+  encoded file exceeds it, the app suggests a shorter clip or a larger cap.
+  **Sınır yok** restores the manual quality presets.
 - GIF uses up to 10 seconds at 10 fps, with each dimension capped at 480 pixels.
 - MP3 requires an audio track. Downloads preserve the original local file.
 
@@ -163,4 +172,6 @@ until replaced or the page is closed. Save exports before navigating away.
 
 With the local demo server running, run
 `CHROMIUM_PATH=/usr/bin/chromium python tests/studio_browser.py` for a mobile
-and offline smoke test in Chromium.
+and offline smoke test in Chromium. To test real MP4 exports, set
+`FFMPEG_CORE_DIR` to the local `@ffmpeg/core@0.12.10/dist/umd` directory
+and run `CHROMIUM_PATH=/usr/bin/chromium python tests/size_browser.py`.

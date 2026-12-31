@@ -17,11 +17,27 @@
  function update(){
   clearResult();
   buttonText();
+  const limited=el('targetMB').value!=='0';
+  el('qualitySettings').hidden=limited;
+  el('sizeHint').hidden=!limited;
   el('visual').hidden=format.value==='mp3';
   el('videoSettings').hidden=format.value!=='mp4';
   if(!convert.disabled)msg.textContent=limits;
  }
- el('settings').onchange=update;
+ const preset=el('preset');
+ el('settings').onchange=({target})=>{
+  if(target===preset && preset.value){
+   const chat=preset.value==='whatsapp';
+   format.value='mp4';
+   el('crop').value=chat?'original':'portrait';
+   el('resolution').value=chat?'720':'1080';
+   el('targetMB').value=chat?'10':'0';
+   el('compression').value=chat?'28':'24';
+  }else if(target!==el('mute') && target!==el('rotation')){
+   preset.value='';
+  }
+  update();
+ };
  function initRange(){
   const length=Math.floor(v.duration*100)/100;
   begin.max=end.max=el('inPoint').max=el('outPoint').max=length;
@@ -191,7 +207,8 @@
    }
    stop(type.toUpperCase()+' hazır · '+(Math.abs(diff)<0.05?'Boyut aynı':'%'+Math.abs(diff).toLocaleString('tr-TR',{maximumFractionDigits:1})+(diff>0?' daha büyük':' daha küçük')));
   };
-  worker.postMessage({file,format:type,begin:begin.valueAsNumber,end:end.valueAsNumber,
+  worker.postMessage({file,format:type,targetMB:type==='mp4'?Number(el('targetMB').value):0,
+   begin:begin.valueAsNumber,end:end.valueAsNumber,
    rotation:Number(el('rotation').value),crop:el('crop').value,mute:el('mute').checked,height:Number(el('resolution').value),crf:Number(el('compression').value)});
  };
 })();

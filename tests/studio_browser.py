@@ -60,10 +60,29 @@ def run():
         frame = Path(tmp) / "frame.jpg"
         download.value.save_as(frame)
         assert frame.read_bytes().startswith(b"\xff\xd8")
+        page.select_option("#format", "gif")
+        for preset in ("reels", "tiktok", "shorts"):
+            page.select_option("#preset", preset)
+            assert page.input_value("#format") == "mp4"
+            assert page.input_value("#crop") == "portrait"
+            assert page.input_value("#resolution") == "1080"
+            assert page.input_value("#targetMB") == "0"
+            assert page.input_value("#end") == "1"
+        page.select_option("#preset", "whatsapp")
+        assert page.input_value("#targetMB") == "10"
+        assert page.input_value("#crop") == "original"
+        assert page.input_value("#resolution") == "720"
+        assert not page.locator("#compression").is_visible()
+        assert "automatically" in page.inner_text("#sizeHint")
+        page.select_option("#targetMB", "0")
+        assert page.input_value("#preset") == ""
+        assert page.locator("#compression").is_visible()
         page.select_option("#format", "mp3")
+        assert not page.locator("#targetMB").is_visible()
         assert not page.locator("#crop").is_visible()
         page.select_option("#format", "gif")
         assert page.locator("#crop").is_visible()
+        assert not page.locator("#targetMB").is_visible()
         assert not page.locator("#resolution").is_visible()
         assert not errors, errors
         browser.close()
