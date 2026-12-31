@@ -31,6 +31,7 @@
 </div>
 <main><div class="viewer">
 <div class="title"><div><h1>Gün batımı</h1><small>HLS</small></div><span id="status">Yükleniyor</span></div>
+<button id="resumeMix" hidden>Taslağa devam et</button>
 <section><video playsinline muted loop poster="sunset.jpg" aria-label="Gün batımı animasyonu"></video>
 <button id="start" aria-label="Videoyu oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 20 12 8 20Z"/></svg></button></section>
 <div class="tools transport">
@@ -157,23 +158,52 @@
 <dialog id="mix" aria-labelledby="mixTitle">
 <div class="row"><h2 id="mixTitle">Montaj</h2><button id="exitMix">Kapat</button></div>
 <canvas id="scene"></canvas>
+<label for="mixSeek">Montaj önizleme konumu</label>
+<input id="mixSeek" type="range" min="0" max="0" step="0.001" value="0">
 <div class="row"><button id="watch">Önizle</button><button id="undo">Geri al</button><button id="redo">Yinele</button></div>
 <fieldset id="tools">
 <ol id="parts"></ol>
+<div id="clipTrim" hidden>
+<p id="trimClipName"></p>
+<div class="row">
+<label>Klip başlangıcı (sn)<input type="number" id="clipIn" min="0" step="0.01" inputmode="decimal"></label>
+<label>Klip bitişi (sn)<input type="number" id="clipOut" min="0" step="0.01" inputmode="decimal"></label>
+</div>
+<button id="applyClipTrim">Kesimi uygula</button>
+<p id="clipTrimStatus" role="status"></p>
+</div>
 <button id="appendClip">+ Video ekle</button><input hidden type="file" id="extra" accept="video/*">
 <label for="caption">Yazı</label><div class="row"><input id="caption" type="text" maxlength="90"><button id="clearCaption">Yazıyı kaldır</button></div>
 <div class="row"><select id="face" aria-label="Yazı tipi"><option value="sans-serif">Sans</option><option value="serif">Serif</option><option value="monospace">Mono</option></select>
 <input type="color" id="ink" aria-label="Renk" value="#ffffff">
 <select id="placement" aria-label="Yazı konumu"><option value="0.86">Alt</option><option value="0.5">Orta</option><option value="0.14">Üst</option></select></div>
+<details id="captionTiming">
+<summary>Yazının görünme aralığı</summary>
+<div class="row">
+<label>Başlangıç (sn)<input id="captionStart" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>Bitiş (sn)<input id="captionEnd" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sonuna kadar"></label>
+</div>
+</details>
 <div class="row"><button id="brand">+ Logo</button><input hidden id="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
 <button id="unbrand">Logoyu kaldır</button></div>
 <p id="logoName" hidden></p>
 <p id="logoStatus" role="status"></p>
 <select id="corner" aria-label="Logo konumu"><option value="right">Sağ üst</option><option value="left">Sol üst</option><option value="bottom">Sağ alt</option></select>
+<details id="logoTiming">
+<summary>Logonun görünme aralığı</summary>
+<div class="row">
+<label>Başlangıç (sn)<input id="logoStart" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>Bitiş (sn)<input id="logoEnd" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sonuna kadar"></label>
+</div>
+</details>
+<p id="timingStatus" role="status"></p>
 </fieldset>
-<p>İlk klibin seçili aralığı ve eklenen videoların tamamı kullanılır. En fazla 5 klip, 100 MB ve 2 dakika. Kayıt sırasında ekranı açık tut.</p>
+<div class="row"><button id="saveMixDraft">Taslağı cihazda sakla</button><button id="deleteMixDraft" hidden>Taslağı sil</button></div>
+<p id="draftStatus" role="status"></p>
+<p>Her klibin kesimini ayrı ayarlayabilirsin. Bir montaj en fazla 5 klip, 100 MB ve 2 dakika olabilir. Kayıt sırasında ekranı açık tut.</p>
 <button id="renderMix">Montajı kaydet</button> <a id="mixSave" hidden></a>
 <p id="mixStatus" role="status"></p>
 </dialog>
+<script src="mix-draft.js" defer></script>
 <script src="mix.js" defer></script>
 <script src="player.js"></script><script src="metrics.js"></script><script src="local.js"></script><script src="timeline.js"></script><script src="studio.js"></script><script src="panels.js"></script><script src="language.js"></script></body></html>
