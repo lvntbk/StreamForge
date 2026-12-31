@@ -4,6 +4,7 @@
   "id":"./",
   "scope":"./",
   "start_url":"./",
+  "categories":["multimedia","productivity"],
   "display":"standalone",
   "theme_color":"#090d15",
   "background_color":"#090d15",
