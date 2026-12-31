@@ -1,0 +1,80 @@
+html{scroll-padding:12px;--panel:#131c2d;--edge:#303c52;--ink:#e5edf9;--mint:#74ead7}
+.viewer,fieldset{min-width:0}
+.viewer{align-self:start}
+fieldset{padding:0;border:0;margin:0}
+fieldset label{display:block}
+.tools,.times,.check{display:flex;align-items:center;gap:10px}
+.tools{margin-top:12px}
+.tools select,.tools button,#theme,#install,dialog button{width:auto;min-height:44px;background:var(--panel);border:1px solid var(--edge);border-radius:12px;margin:0;padding:9px 14px;color:var(--ink)}
+.tools button,#theme{display:grid;place-items:center}
+.tools #still{margin-right:auto}
+.tools button:hover,#install:hover,#theme:hover{border-color:var(--mint)}
+#toolMessage{color:var(--mint);font-size:14px;margin-top:10px}
+#trim,dialog{background:var(--panel);border:1px solid var(--edge);padding:20px;color:var(--ink);border-radius:16px}
+#trim{margin-top:18px}
+#trim input{width:100%;min-height:36px;accent-color:#44cdbc;margin:0}
+#trim label{flex:1;min-width:0}
+#trim input[type=number]{border:1px solid var(--edge);border-radius:8px;background:transparent;color:inherit;padding:10px;font:16px monospace;margin-top:6px}
+.times{margin:10px 0}
+#mute{accent-color:#35ccaf;width:20px;height:20px}
+#local .check{display:flex}
+#local label,#trim label{color:var(--ink)}
+#local select,#local button,nav button{min-height:44px}
+#local progress{margin:6px 0 12px}
+#save{margin:8px 0}
+dialog{width:min(90%,420px)}
+dialog::backdrop{background:#0009}
+dialog button{margin-top:18px}
+.dock{display:none}
+.light{background:#f2f6fc;--panel:white;--edge:#c7d4e2;--ink:#122343;--mint:#006860}
+.light :is(body,header a,footer a,.bar,.row,b,.clip,#pick,article,select,small,h2,p,label,footer,#status,.bar span,.gallery em){color:var(--ink)}
+.light :is(aside,.clip,#pick,article,nav,select,header a){background:white;border-color:var(--edge);color-scheme:light}
+.light :is(header,footer,.row){border-color:var(--edge)}
+.light nav button{color:#142640}
+.light nav,.light .clip[aria-current]{background:#def0f4}
+.light .clip[aria-current]{border-color:var(--mint)}
+.light section{box-shadow:0 10px 30px #1836641c}
+.light :is(small,output,h2 svg){color:var(--mint)}
+.light strong svg{stroke:var(--mint)}
+.light article{--accent:#14786c}
+@media(max-width:760px){
+ body{width:92%;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ header{gap:6px;height:70px}
+ header a{display:none}
+ #install,#theme,#choose{min-height:42px;padding:8px 11px;font-size:13px}
+ #install{font-size:0}
+ #install:before{content:'Kur';font-size:13px}
+ .dock{position:fixed;display:flex;bottom:0;left:0;width:100%;z-index:3;background:var(--panel);border-top:1px solid var(--edge);padding:7px 3% calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #02091416}
+ .dock a,.dock button{background:none;color:var(--ink);display:flex;align-items:center;flex-direction:column;gap:4px;justify-content:center;flex:1;min-height:52px;font:600 12px system-ui}
+ .dock svg:not([width]){width:21px;height:21px}
+ .dock button,.dock a:focus{color:var(--mint)}
+ #trim{padding:14px}
+ select{font-size:16px}
+ .tools{gap:6px}
+ .tools button,.tools select{padding:8px 12px}
+ footer{justify-content:center}
+}
+@media(max-width:370px){
+ #theme,#install,#choose{padding:6px 8px;font-size:12px}
+ #install{font-size:0}
+ .tools button,.tools select{padding:7px 9px}
+}
+@media(display-mode:standalone){#install{display:none}}
+#language{background:transparent;color:var(--ink);font-size:13px;min-width:34px;min-height:42px}
+@media(max-width:760px){
+ html:lang(en) #install:before{content:"Install"}
+ header{gap:3px}
+ header strong{font-size:18px}
+ #language{padding:0}
+ #choose{white-space:nowrap}
+}
+@media(max-width:390px){
+ header strong{font-size:16px}
+ header strong svg{width:17px}
+ #theme,#install,#choose{padding-inline:7px}
+}
+@media(max-width:350px){
+ header strong svg{display:none}
+ #theme,#install,#choose{padding-inline:5px}
+ header strong{font-size:15px}
+}

@@ -2,17 +2,40 @@
 <html lang="tr">
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>StreamForge · Video paneli</title>
 <meta name="theme-color" content="#090d15">
 <link rel="stylesheet" href="player.css">
-<body>
-<header><strong><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="#74ead7" stroke-width="4" stroke-linecap="round"><path d="M3 13v6M11 4v24M19 8v16M27 14v4"/></svg>StreamForge</strong><button id="choose">Video seç</button><a href="https://github.com/lvntbk/StreamForge">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></header>
+<link rel="stylesheet" href="studio.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<body id="top">
+<header><strong><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="#74ead7" stroke-width="4" stroke-linecap="round"><path d="M3 13v6M11 4v24M19 8v16M27 14v4"/></svg>StreamForge</strong><button id="install">Uygulamayı kur</button><button id="language">EN</button><button id="theme" aria-label="Tema değiştir" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 3v18" /></svg></button><button id="choose">Video seç</button><a href="https://github.com/lvntbk/StreamForge">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></header>
+<dialog id="guide">
+<h2>Ana ekrana ekle</h2>
+<p>iPhone’da Safari’nin Paylaş menüsünden Ana Ekrana Ekle’yi seç. Android’de Chrome menüsünden Uygulamayı yükle veya Ana ekrana ekle seçeneğini kullan.</p>
+<p>Çevrimdışı açılış için önce internete bağlıyken sayfayı aç. Galeri ve dışa aktarma internet gerektirir.</p>
+<form method="dialog"><button>Kapat</button></form>
+</dialog>
 <div class="title"><div><small>HLS / OYNATMA PANELİ</small><h1>Dalga hareketi</h1></div><span id="status">Yükleniyor</span></div>
 <main>
-<section><video playsinline muted loop poster="poster.jpg" aria-label="Renkli dalga animasyonu"></video>
+<div class="viewer"><section><video playsinline muted loop poster="poster.jpg" aria-label="Renkli dalga animasyonu"></video>
 <button id="start" aria-label="Videoyu oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 20 12 8 20Z"/></svg></button></section>
+<div class="tools">
+<select id="rate" aria-label="Oynatma hızı"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<button id="still">Kare al</button><button id="pip" hidden aria-label="Resim içinde resim"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM11 11h7v6h-7z"/></svg></button>
+<button id="full" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div>
+<div id="toolMessage" role="status"></div>
+<div id="trim" hidden>
+<h2>Klip aralığı</h2>
+<div class="times"><label>Başlangıç (sn)<input type="number" min="0" step="0.01" id="begin"></label><label>Bitiş (sn)<input type="number" min="0" step="0.01" id="end"></label></div>
+<input type="range" min="0" step="0.01" id="inPoint" aria-label="Başlangıcı ayarla">
+<input type="range" min="0" step="0.01" id="outPoint" aria-label="Bitişi ayarla">
+<div class="tools"><button id="preview">Aralığı oynat</button><button id="resetTrim">Tüm video</button></div>
+</div></div>
 <aside>
 <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>Görüntü kalitesi</h2>
 <nav aria-label="Kalite seçimi"><button aria-pressed="true">Otomatik</button><button aria-pressed="false">360p</button><button aria-pressed="false">720p</button><button aria-pressed="false">1080p</button></nav>
@@ -30,15 +53,28 @@
 <div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2"/></svg>Video süresi<b>16 sn</b></div>
 </aside>
 <aside hidden id="local">
-<h2>Video bilgileri</h2>
+<h2>Video stüdyosu</h2>
 <div class="row">Çözünürlük <b id="dimensions">—</b></div>
 <div class="row">Süre <b id="length">—</b></div>
 <div class="row">Dosya boyutu <b id="size">—</b></div>
+<fieldset id="settings">
+<label for="format">Çıktı biçimi</label>
+<select id="format"><option value="mp4">MP4 · Video</option><option value="gif">GIF · En fazla 10 sn</option><option value="mp3">MP3 · Yalnızca ses</option></select>
+<div id="visual">
+<label for="crop">Merkezden kırp</label>
+<select id="crop"><option value="original">Orijinal oran</option><option value="square">Kare · 1:1</option><option value="portrait">Dikey · 9:16</option><option value="wide">Yatay · 16:9</option></select>
+<label for="rotation">Döndür</label>
+<select id="rotation"><option value="0">0°</option><option value="90">90° sağa</option><option value="180">180°</option><option value="270">90° sola</option></select>
+</div>
+<div id="videoSettings">
 <label for="resolution">Çıkış çözünürlüğü</label>
 <select id="resolution"><option value="1080">En fazla 1080p</option><option value="720">En fazla 720p</option><option value="360">En fazla 360p</option></select>
 <label for="compression">Sıkıştırma</label>
 <select id="compression"><option value="24">Yüksek kalite</option><option selected value="28">Dengeli</option><option value="33">Küçük dosya</option></select>
-<p>MP4 · H.264 · İlk kullanımda 31 MB indirilir.</p>
+<label class="check"><input type="checkbox" id="mute">Sesi kaldır</label></div>
+</fieldset>
+<p>İlk işlemde 31 MB indirilir. Düzenlemeler indirilen dosyaya uygulanır.</p>
+<progress id="progress" aria-label="İşlem durumu" max="100" hidden></progress>
 <button id="convert" disabled>Sıkıştır ve MP4 oluştur</button>
 <p id="msg" role="status"></p>
 <div id="comparison" hidden>
@@ -49,19 +85,24 @@
 </aside>
 </main>
 <p id="note">Ağ profilini değiştirerek otomatik kalitenin farklı hızlara nasıl uyum sağladığını izle.</p>
-<div class="bar"><h2>Oynatma performansı</h2><span>Son 30 saniye</span></div>
+<div class="bar" id="stats"><h2>Oynatma performansı</h2><span>Son 30 saniye</span></div>
 <div class="metrics"><article id="speedCard">Segment hızı<div><output id="speed">—</output> Mbps</div><canvas width="480" height="92" aria-hidden="true"></canvas></article>
 <article id="bitrateCard">Video bit hızı<div><output id="bitrate">—</output> Mbps</div><canvas width="480" height="92" aria-hidden="true"></canvas></article>
 <article id="bufferCard">Tampon<div><output id="buffer">—</output> sn</div><canvas width="480" height="92" aria-hidden="true"></canvas></article>
 <article id="fpsCard">Gösterilen kare<div><output id="fps">—</output> fps</div><canvas width="480" height="92" aria-hidden="true"></canvas></article>
 </div>
-<div class="bar"><h2>Video galerisi</h2></div>
+<div class="bar" id="library"><h2>Video galerisi</h2></div>
 <div class="gallery" role="group" aria-label="Video galerisi">
 <a class="clip" href="?clip=wave"><img src="poster.jpg" alt=""><span>Dalga hareketi<em>HLS · 16 sn</em></span></a>
 <a class="clip" href="?clip=sunset"><img src="sunset.jpg" alt=""><span>Gün batımı<em>HLS · 12 sn</em></span></a>
 <button id="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Videonu seç veya sürükle<em>Dosya cihazında kalır.</em></span></button>
 </div>
 <input hidden type="file" id="file" accept="video/*">
-<footer><span>© 2026 StreamForge</span><span>Developed by <a href="https://github.com/lvntbk">Levent İnce <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></span></footer>
+<div class="dock" role="navigation" aria-label="Kısayollar">
+<a href="#top"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM10 8l5 4-5 4z"/></svg>Oynatıcı</a>
+<button id="edit"><svg viewBox="0 0 24 24"><path d="M4 3v17h17M3 5h16v16"/></svg>Stüdyo</button>
+<a href="#stats"><svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-7"/></svg>Analiz</a>
+<a href="#library"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Galeri</a>
+</div><footer><span>© 2026 StreamForge</span><span>Developed by <a href="https://github.com/lvntbk">Levent İnce <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></span></footer>
 <script src="hls.min.js"></script>
-<script src="player.js"></script><script src="metrics.js"></script><script src="local.js"></script></body></html>
+<script src="player.js"></script><script src="metrics.js"></script><script src="local.js"></script><script src="studio.js"></script><script src="language.js"></script></body></html>

@@ -140,3 +140,27 @@ After testing and pushing main, run `./scripts/publish-demo.sh` to publish.
 It uses the Git tree from origin/main, ignores local files and skips unchanged
 releases. Everything committed under `demo/` is public. Keep private media,
 configuration, test fixtures and credentials outside that directory.
+
+### Mobile studio
+
+Use **Video seç** or **Stüdyo** to open a local file. Set clip start and end
+in seconds or drag the two handles. Preview plays the time selection. Rotation,
+center cropping and audio removal apply during export. The playback speed
+control (0.5–2×) only changes the preview. **Kare al** saves the current source
+frame as JPEG. Fullscreen and picture-in-picture depend on browser support.
+
+- MP4 supports rotation, crop, mute, resolution and compression controls.
+- GIF uses up to 10 seconds at 10 fps, with each dimension capped at 480 pixels.
+- MP3 requires an audio track. Downloads preserve the original local file.
+
+On HTTPS or localhost, open the app online once to cache the interface.
+Use **Kur** in a supported browser or Safari's Share → Add to Home Screen.
+Offline launch, local playback and frame capture work while the browser
+retains the cache. Gallery playback and FFmpeg exports need network access.
+The service worker only caches a fixed list of interface assets. Theme and
+language preferences use local storage. User video and exports stay in memory
+until replaced or the page is closed. Save exports before navigating away.
+
+With the local demo server running, run
+`CHROMIUM_PATH=/usr/bin/chromium python tests/studio_browser.py` for a mobile
+and offline smoke test in Chromium.

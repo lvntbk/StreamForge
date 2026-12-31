@@ -5,9 +5,15 @@ async function asset(ext,hash){
  if(!response.ok)throw Error('download');
  return response.arrayBuffer();
 }
-onmessage=async({data:{file,height,crf}})=>{
+onmessage=async({data:{file,height,crf,format,begin,end,rotation,crop,mute}})=>{
  if(![360,720,1080].includes(height)||![24,28,33].includes(crf)||!(file instanceof File) || !file.size || file.size>100e6){
   postMessage({error:'Geçersiz dosya veya dosya boyutu.'});
+  return;
+ }
+ if(!['mp4','mp3','gif'].includes(format)||![0,90,180,270].includes(rotation)||
+    !['original','square','wide','portrait'].includes(crop)||!Number.isFinite(begin)||
+    !Number.isFinite(end)||begin<0||end>120||end<=begin||(format==='gif'&&end-begin>10)){
+  postMessage({error:'Geçersiz düzenleme ayarları.'});
   return;
  }
  let loaded=false;
@@ -22,15 +28,44 @@ onmessage=async({data:{file,height,crf}})=>{
   loaded=true;
   postMessage({status:'Dönüştürülüyor…'});
   ff.FS.writeFile('input',new Uint8Array(await file.arrayBuffer()));
-  ff.setProgress(({progress})=>{
-   if(progress>0 && progress<=1)postMessage({status:'Dönüştürülüyor · %'+Math.floor(progress*100)});
+  const duration=end-begin;
+  ff.setProgress(({time})=>{
+   if(time>0)postMessage({progress:Math.min(99,Math.floor(time/10000/duration))});
   });
-  ff.exec('-protocol_whitelist','file','-format_whitelist','mov,matroska,webm,avi',
-   '-i','input','-t','120','-map_metadata','-1','-map_chapters','-1','-map','0:v:0','-map','0:a:0?','-vf',
-   `scale=w='min(${height*16/9},iw)':h='min(${height},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2`,
-   '-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf',String(crf),'-maxrate',height===1080?'6M':'4M','-bufsize','8M','-threads','1','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4');
-  if(ff.ret!==0)throw Error('encoding');
-  const data=ff.FS.readFile('output.mp4');
+  const args=['-protocol_whitelist','file','-format_whitelist','mov,matroska,webm,avi',
+   '-ss',String(begin),'-i','input','-t',String(duration),'-map_metadata','-1','-map_chapters','-1'];
+  if(format==='mp3'){
+   args.push('-map','0:a:0','-vn','-c:a','libmp3lame','-b:a','160k');
+  }else{
+   const filters=[];
+   if(rotation===90)filters.push('transpose=clock');
+   if(rotation===180)filters.push('hflip','vflip');
+   if(rotation===270)filters.push('transpose=cclock');
+   if(crop!=='original'){
+    const ratio={square:1,wide:16/9,portrait:9/16}[crop];
+    filters.push(`crop='trunc(min(iw,ih*${ratio})/2)*2':'trunc(min(ih,iw/${ratio})/2)*2'`);
+   }
+   const gif=format==='gif';
+   if(gif)filters.push('fps=10');
+   const width=gif?480:height*16/9;
+   filters.push(`scale=w='min(${width},iw)':h='min(${gif?480:height},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2`);
+   args.push('-map','0:v:0','-vf',filters.join(','));
+   if(gif)args.push('-an','-loop','0');
+   else{
+    args.push('-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf',String(crf),
+     '-maxrate',height===1080?'6M':'4M','-bufsize','8M','-threads','1','-movflags','+faststart');
+    if(mute)args.push('-an');
+    else args.push('-map','0:a:0?','-c:a','aac','-b:a','128k');
+   }
+  }
+  const target='output.'+format;
+  ff.exec(...args,target);
+  if(ff.ret!==0){
+   if(format==='mp3'){postMessage({error:'Ses çıkarılamadı. Ses kanalı olan bir video seç.'});return}
+   throw Error('encoding');
+  }
+  const data=ff.FS.readFile(target);
+  if(!data.length)throw Error('empty');
   postMessage({data},[data.buffer]);
  }catch(e){
   console.error(e);

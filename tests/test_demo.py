@@ -1,4 +1,6 @@
 """Offline checks for the public release directory."""
+import json
+import struct
 import subprocess
 import unittest
 from pathlib import Path
@@ -34,6 +36,17 @@ class DemoTests(unittest.TestCase):
         for asset in page.assets + ["convert.js", "poster.jpg", "sunset.jpg"]:
             self.assertEqual(Path(asset).name, asset)
             self.assertGreater((ROOT / asset).stat().st_size, 0)
+
+    def test_installable_under_project_path(self):
+        manifest = json.loads((ROOT / "app.webmanifest").read_text())
+        self.assertEqual(manifest["start_url"], "./")
+        self.assertEqual(manifest["scope"], "./")
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertEqual({i["sizes"] for i in manifest["icons"]}, {"192x192", "512x512"})
+        for icon in manifest["icons"]:
+            raw = (ROOT / icon["src"]).read_bytes()
+            width, height = struct.unpack(">II", raw[16:24])
+            self.assertEqual(f"{width}x{height}", icon["sizes"])
 
     def test_gallery(self):
         for folder in ("hls", "sunset"):

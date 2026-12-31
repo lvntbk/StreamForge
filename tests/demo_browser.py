@@ -1,18 +1,9 @@
 """Optional local dashboard check. Run with the static server from README on 8255."""
 import os
-import time
 
 from playwright.sync_api import sync_playwright
 
-
-def wait_for(page, expression, timeout=35):
-    # Page CSP forbids the eval used internally by Playwright wait_for_function.
-    end = time.monotonic() + timeout
-    while not page.evaluate(expression):
-        if time.monotonic() >= end:
-            raise AssertionError(expression)
-        page.wait_for_timeout(200)
-
+from demo_wait import wait_for
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
