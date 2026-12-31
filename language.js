@@ -1,0 +1,92 @@
+// Translate interface text only. User files and numeric form values are untouched.
+(()=>{
+ const phrases=new Map(Object.entries({
+ 'StreamForge · Video paneli':'StreamForge · Video dashboard',
+ 'Uygulamayı kur':'Install app','Tema değiştir':'Switch theme','Video seç':'Open video',
+ 'Ana ekrana ekle':'Add to home screen','Kapat':'Close',
+ 'iPhone’da Safari’nin Paylaş menüsünden Ana Ekrana Ekle’yi seç. Android’de Chrome menüsünden Uygulamayı yükle veya Ana ekrana ekle seçeneğini kullan.':'On iPhone, open Share in Safari and choose Add to Home Screen. On Android, choose Install app or Add to Home screen in Chrome.',
+ 'Çevrimdışı açılış için önce internete bağlıyken sayfayı aç. Galeri ve dışa aktarma internet gerektirir.':'Open the app online first. Gallery playback and export require internet access.',
+ 'HLS / OYNATMA PANELİ':'HLS / PLAYBACK','Dalga hareketi':'Wave motion','Gün batımı':'Sunset',
+ 'Yükleniyor':'Loading','Hazır':'Ready','Oynatılamadı':'Playback failed','Oynatılıyor':'Playing','Duraklatıldı':'Paused','Bitti':'Ended',
+ 'Bağlantı hatası':'Network error','Desteklenmiyor':'Unsupported','Açılamadı':'Invalid video',
+ 'YEREL VİDEO':'LOCAL VIDEO','Videoyu oynat':'Play video','Gün batımı animasyonu':'Sunset animation','Renkli dalga animasyonu':'Animated waves',
+ 'Oynatma hızı':'Playback speed','Kare al':'Save frame','Resim içinde resim':'Picture in picture','Tam ekran':'Full screen',
+ 'Klip aralığı':'Clip range','Başlangıç (sn)':'Start (s)','Bitiş (sn)':'End (s)','Başlangıcı ayarla':'Adjust start','Bitişi ayarla':'Adjust end',
+ 'Aralığı oynat':'Play selection','Tüm video':'Full video','Görüntü kalitesi':'Video quality','Kalite seçimi':'Quality selection','Otomatik':'Auto',
+ 'Ağ simülasyonu':'Network simulation','Gerçek bağlantı':'Actual connection','Çözünürlük':'Resolution','Video kodeği':'Video codec','Kare hızı':'Frame rate','Segment süresi':'Segment length','Video süresi':'Video duration',
+ 'Video stüdyosu':'Video studio','Süre':'Duration','Dosya boyutu':'File size','Çıktı biçimi':'Output format','MP4 · Video':'MP4 · Video',
+ 'GIF · En fazla 10 sn':'GIF · Up to 10 s','MP3 · Yalnızca ses':'MP3 · Audio only','Merkezden kırp':'Center crop','Orijinal oran':'Original ratio','Kare · 1:1':'Square · 1:1','Dikey · 9:16':'Portrait · 9:16','Yatay · 16:9':'Landscape · 16:9',
+ 'Döndür':'Rotate','90° sağa':'90° clockwise','90° sola':'90° counterclockwise','Çıkış çözünürlüğü':'Output resolution','Sıkıştırma':'Compression',
+ 'Yüksek kalite':'High quality','Dengeli':'Balanced','Küçük dosya':'Small file','Sesi kaldır':'Remove audio',
+ 'İlk işlemde 31 MB indirilir. Düzenlemeler indirilen dosyaya uygulanır.':'First export downloads 31 MB. Edits apply to the exported file.',
+ 'Sıkıştır ve MP4 oluştur':'Compress and export MP4','MP3 oluştur':'Export MP3','GIF oluştur':'Export GIF','Orijinal':'Original','Çıktı':'Output',
+ 'Oynatma performansı':'Playback performance','Son 30 saniye':'Last 30 seconds','Segment hızı':'Segment speed','Video bit hızı':'Video bitrate','Tampon':'Buffer','Gösterilen kare':'Rendered frames','Video galerisi':'Video gallery',
+ 'Videonu seç veya sürükle':'Choose or drop a video','Dosya cihazında kalır.':'Your file stays on this device.',
+ 'Kısayollar':'Shortcuts','Oynatıcı':'Player','Stüdyo':'Studio','Analiz':'Stats','Galeri':'Gallery','İptal et':'Cancel','İptal edildi.':'Canceled.',
+ 'Ağ profilini değiştirerek otomatik kalitenin farklı hızlara nasıl uyum sağladığını izle.':'Switch network profiles to see how automatic quality adapts.',
+ 'Otomatik kalite gerçek bağlantı hızına göre ayarlanır.':'Quality adapts to the actual connection speed.',
+ 'Simülasyon yalnızca bu oynatıcıya segment teslimini yavaşlatır. Otomatik kalite etkin.':'Simulation limits segment delivery to this player only. Auto quality is enabled.',
+ 'Dosya cihazında kalır. Çözünürlük kaynaktan büyükse video büyütülmez.':'The file stays on your device. Smaller videos are never upscaled.',
+ 'Dönüştürme sınırı 100 MB, 2 dakika ve 8,3 megapiksel.':'Export limits are 100 MB, 2 minutes and 8.3 megapixels.',
+ 'GIF için en fazla 10 saniyelik aralık seç.':'Select up to 10 seconds for a GIF.',
+ 'Başlangıç ve bitiş sürelerini kontrol et.':'Check the start and end times.',
+ 'Bir video dosyası seç. MP4 veya WebM deneyebilirsin.':'Select a video file. Try MP4 or WebM.',
+ 'Bu video tarayıcıda açılamadı. MP4 veya WebM dene.':'Cannot open this video. Try MP4 or WebM.',
+ 'Dönüştürücü yükleniyor…':'Loading converter…','Dönüştürülüyor…':'Converting…','İşlem durumu':'Export progress',
+ 'Dönüştürücü yüklenemedi. Bağlantını kontrol et.':'Cannot load converter. Check your connection.',
+ 'Dönüştürücü başlatılamadı.':'Cannot start converter.',
+ 'Dönüştürme başarısız. Daha küçük bir video dene.':'Export failed. Try a smaller video.',
+ 'İşlem süresi doldu. Daha kısa bir video dene.':'Export timed out. Try a shorter video.',
+ 'Ses çıkarılamadı. Ses kanalı olan bir video seç.':'Audio extraction failed. Choose a video with audio.',
+ 'Video yüklenemedi. Sayfayı yenileyip tekrar dene.':'Video unavailable. Reload to retry.',
+ 'Bu tarayıcı HLS oynatmayı desteklemiyor.':'HLS playback is unavailable.',
+ 'Bu tarayıcının yerleşik oynatıcısında ağ simülasyonu kullanılamıyor.':'Network simulation is unavailable with native playback.',
+ 'Çevrimdışısın. Video seçerek cihazındaki bir dosyayı oynatabilirsin.':'You are offline. Open a local video to play it.',
+ 'Çevrimdışı açılış etkinleştirilemedi.':'Offline mode unavailable.',
+ 'Önce videoyu oynat.':'Play the video first.','Bu kare kaydedilemedi.':'Could not save this frame.',
+ 'Önce oynatmayı başlat veya tarayıcı izinlerini kontrol et.':'Start playback or check browser permissions.',
+ 'Tam ekran için oynatıcı kontrollerini kullan.':'Use the player controls for full screen.'
+ }));
+ function translate(text){
+  return phrases.get(text)??text.replace('En fazla ','Up to ').replace(/\bsn$/,'s')
+   .replace(' indir',' download').replace(/İşleniyor · %(\d+)/, 'Processing · $1%').replace(' hazır · ',' ready · ')
+   .replace('Boyut aynı','Same size').replace(/%([\d,]+) daha (büyük|küçük)/,(_,n,w)=>n.replace(',','.')+'% '+(w==='büyük'?'larger':'smaller'));
+ }
+ let english=false;
+ const original=new WeakMap();
+ function render(node){
+  if(!node.parentElement || node.parentElement.closest('script,style,#language,output'))return;
+  if(node.parentElement.matches('h1')&&!document.querySelector('#local').hidden)return;
+  if(!original.has(node))original.set(node,node.data);
+  const value=original.get(node);
+  const result=english?value.replace(value.trim(),translate(value.trim())):value;
+  if(node.data!==result)node.data=result;
+ }
+ function visit(parent){
+  const walker=document.createTreeWalker(parent,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())render(walker.currentNode);
+ }
+ const toggle=document.querySelector('#language');
+ function apply(){
+  document.documentElement.lang=english?'en':'tr';
+  toggle.textContent=english?'TR':'EN';
+  toggle.setAttribute('aria-label',english?'Türkçe':'English');
+  visit(document.documentElement);
+  for(const el of document.querySelectorAll('[aria-label]:not(#language):not(video)')){
+   el.dataset.tr??=el.getAttribute('aria-label');
+   el.setAttribute('aria-label',english?translate(el.dataset.tr):el.dataset.tr);
+  }
+ }
+ try{english=localStorage.getItem('sf-lang')==='en'}catch{}
+ apply();
+ toggle.onclick=()=>{
+  english=!english;
+  apply();
+  try{localStorage.setItem('sf-lang',document.documentElement.lang)}catch{}
+ };
+ new MutationObserver(records=>{
+  if(english)for(const record of records)for(const node of record.addedNodes){
+   if(node.nodeType===Node.TEXT_NODE)render(node);
+  }
+ }).observe(document.body,{childList:true,subtree:true});
+})();
