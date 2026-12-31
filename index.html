@@ -76,6 +76,14 @@
 <h2 id="studioTitle">Video stüdyosu</h2><h2 id="exportTitle">Dönüştür</h2>
 <div id="exportRange" hidden><span id="rangeValue"></span><button id="rangeEdit">Klip aralığı</button></div>
 <fieldset id="settings">
+<label for="preset">Paylaşım ayarı</label>
+<select id="preset">
+<option value="">Özel</option>
+<option value="reels">Instagram Reels · 9:16</option>
+<option value="tiktok">TikTok · 9:16</option>
+<option value="shorts">YouTube Shorts · 9:16</option>
+<option value="whatsapp">WhatsApp · 10 MB</option>
+</select>
 <label for="format">Çıktı biçimi</label>
 <select id="format"><option value="mp4">MP4 · Video</option><option value="gif">GIF · En fazla 10 sn</option><option value="mp3">MP3 · Yalnızca ses</option></select>
 <div id="visual">
@@ -87,8 +95,13 @@
 <div id="videoSettings">
 <label for="resolution">Çıkış çözünürlüğü</label>
 <select id="resolution"><option value="1080">En fazla 1080p</option><option value="720">En fazla 720p</option><option value="360">En fazla 360p</option></select>
+<label for="targetMB">Hedef boyut</label>
+<select id="targetMB"><option value="0">Sınır yok</option><option value="10">En fazla 10 MB</option><option value="25">En fazla 25 MB</option><option value="50">En fazla 50 MB</option></select>
+<div id="qualitySettings">
 <label for="compression">Sıkıştırma</label>
 <select id="compression"><option value="24">Yüksek kalite</option><option selected value="28">Dengeli</option><option value="33">Küçük dosya</option></select>
+</div>
+<p id="sizeHint" hidden>Kalite, seçilen klip süresine göre otomatik ayarlanır.</p>
 <label class="check"><input type="checkbox" id="mute">Sesi kaldır</label></div>
 </fieldset>
 <p>İlk işlemde 31 MB indirilir. Düzenlemeler indirilen dosyaya uygulanır.</p>
