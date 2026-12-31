@@ -2,7 +2,7 @@
 <html lang="tr">
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>StreamForge · Video Studio</title>
 <meta name="apple-mobile-web-app-title" content="StreamForge">
@@ -161,12 +161,14 @@
 <fieldset id="tools">
 <ol id="parts"></ol>
 <button id="appendClip">+ Video ekle</button><input hidden type="file" id="extra" accept="video/*">
-<label for="caption">Yazı</label><input id="caption" type="text" maxlength="90">
+<label for="caption">Yazı</label><div class="row"><input id="caption" type="text" maxlength="90"><button id="clearCaption">Yazıyı kaldır</button></div>
 <div class="row"><select id="face" aria-label="Yazı tipi"><option value="sans-serif">Sans</option><option value="serif">Serif</option><option value="monospace">Mono</option></select>
 <input type="color" id="ink" aria-label="Renk" value="#ffffff">
 <select id="placement" aria-label="Yazı konumu"><option value="0.86">Alt</option><option value="0.5">Orta</option><option value="0.14">Üst</option></select></div>
 <div class="row"><button id="brand">+ Logo</button><input hidden id="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
 <button id="unbrand">Logoyu kaldır</button></div>
+<p id="logoName" hidden></p>
+<p id="logoStatus" role="status"></p>
 <select id="corner" aria-label="Logo konumu"><option value="right">Sağ üst</option><option value="left">Sol üst</option><option value="bottom">Sağ alt</option></select>
 </fieldset>
 <p>İlk klibin seçili aralığı ve eklenen videoların tamamı kullanılır. En fazla 5 klip, 100 MB ve 2 dakika. Kayıt sırasında ekranı açık tut.</p>

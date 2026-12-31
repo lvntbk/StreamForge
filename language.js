@@ -21,6 +21,8 @@
  'Döndür':'Rotate','90° sağa':'90° clockwise','90° sola':'90° counterclockwise','Çıkış çözünürlüğü':'Output resolution','Sıkıştırma':'Compression',
  'Klipleri birleştir · Yazı ve logo':'Merge clips · Text and logo','Montaj':'Montage',
  'Önizle':'Preview','Durdur':'Stop','Geri al':'Undo','Yinele':'Redo','+ Video ekle':'+ Add video',
+ 'Yazıyı kaldır':'Remove text','Logoyu değiştir':'Replace logo',
+ 'PNG, JPG veya WebP seç. En fazla 3 MB ve 8 megapiksel.':'Choose PNG, JPG or WebP. Up to 3 MB and 8 megapixels.',
  'Yazı':'Text','Alt':'Bottom','Orta':'Middle','Üst':'Top','Logoyu kaldır':'Remove logo',
  'Sağ üst':'Top right','Sol üst':'Top left','Sağ alt':'Bottom right',
  'MP4 · Montajı kaydet':'MP4 · Record montage','WebM · Montajı kaydet':'WebM · Record montage',
