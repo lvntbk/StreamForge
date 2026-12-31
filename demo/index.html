@@ -4,7 +4,9 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>StreamForge · Video paneli</title>
+<title>StreamForge · Video Studio</title>
+<meta name="apple-mobile-web-app-title" content="StreamForge">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111214">
 <link rel="stylesheet" href="player.css">
 <link rel="stylesheet" href="studio.css">
@@ -15,7 +17,7 @@
 <header><strong><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M3 13v6M11 4v24M19 8v16M27 14v4"/></svg>StreamForge</strong><button id="install" aria-label="Uygulamayı kur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Uygulamayı kur</span></button><button id="language">EN</button><button id="theme" aria-label="Tema değiştir" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 3v18" /></svg></button><button id="choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Video seç</button><a href="https://github.com/lvntbk/StreamForge">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></header>
 <dialog id="guide">
 <h2>Ana ekrana ekle</h2>
-<p>iPhone’da Safari’nin Paylaş menüsünden Ana Ekrana Ekle’yi seç. Android’de Chrome menüsünden Uygulamayı yükle veya Ana ekrana ekle seçeneğini kullan.</p>
+<p><strong>iPhone / iPad</strong></p><p>Safari’de Paylaş → Ana Ekrana Ekle → Ekle. Görünüyorsa Web Uygulaması Olarak Aç seçeneğini etkinleştir.</p><p><strong>Android</strong></p><p>Chrome’da ⋮ → Ana ekrana ekle → Yükle. Bazı cihazlarda Uygulamayı yükle seçeneği görünür.</p>
 <p>Çevrimdışı açılış için önce internete bağlıyken sayfayı aç. Galeri ve dışa aktarma internet gerektirir.</p>
 <form method="dialog"><button>Kapat</button></form>
 </dialog>
@@ -76,6 +78,7 @@
 <h2 id="studioTitle">Video stüdyosu</h2><h2 id="exportTitle">Dönüştür</h2>
 <div id="exportRange" hidden><span id="rangeValue"></span><button id="rangeEdit">Klip aralığı</button></div>
 <fieldset id="settings">
+<button id="compose">Klipleri birleştir · Yazı ve logo</button>
 <label for="preset">Paylaşım ayarı</label>
 <select id="preset">
 <option value="">Özel</option>
@@ -151,4 +154,24 @@
 <input hidden type="file" id="file" accept="video/*">
 <footer><span>© 2026 StreamForge</span><span>Developed by <a href="https://github.com/lvntbk">Levent İnce <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></span></footer>
 <script src="hls.min.js"></script>
+<dialog id="mix" aria-labelledby="mixTitle">
+<div class="row"><h2 id="mixTitle">Montaj</h2><button id="exitMix">Kapat</button></div>
+<canvas id="scene"></canvas>
+<div class="row"><button id="watch">Önizle</button><button id="undo">Geri al</button><button id="redo">Yinele</button></div>
+<fieldset id="tools">
+<ol id="parts"></ol>
+<button id="appendClip">+ Video ekle</button><input hidden type="file" id="extra" accept="video/*">
+<label for="caption">Yazı</label><input id="caption" type="text" maxlength="90">
+<div class="row"><select id="face" aria-label="Yazı tipi"><option value="sans-serif">Sans</option><option value="serif">Serif</option><option value="monospace">Mono</option></select>
+<input type="color" id="ink" aria-label="Renk" value="#ffffff">
+<select id="placement" aria-label="Yazı konumu"><option value="0.86">Alt</option><option value="0.5">Orta</option><option value="0.14">Üst</option></select></div>
+<div class="row"><button id="brand">+ Logo</button><input hidden id="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
+<button id="unbrand">Logoyu kaldır</button></div>
+<select id="corner" aria-label="Logo konumu"><option value="right">Sağ üst</option><option value="left">Sol üst</option><option value="bottom">Sağ alt</option></select>
+</fieldset>
+<p>İlk klibin seçili aralığı ve eklenen videoların tamamı kullanılır. En fazla 5 klip, 100 MB ve 2 dakika. Kayıt sırasında ekranı açık tut.</p>
+<button id="renderMix">Montajı kaydet</button> <a id="mixSave" hidden></a>
+<p id="mixStatus" role="status"></p>
+</dialog>
+<script src="mix.js" defer></script>
 <script src="player.js"></script><script src="metrics.js"></script><script src="local.js"></script><script src="timeline.js"></script><script src="studio.js"></script><script src="panels.js"></script><script src="language.js"></script></body></html>

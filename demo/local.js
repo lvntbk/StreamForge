@@ -153,6 +153,7 @@
   v.load();
   v.scrollIntoView({block:'nearest'});
  }
+ el("compose").onclick=()=>{if(!convert.disabled&&validRange())openMix(file,begin.valueAsNumber,end.valueAsNumber,el("mute").checked)};
  input.onchange=()=>{openFile(input.files[0]);input.value=''};
  el('choose').onclick=el('pick').onclick=()=>input.click();
  window.ondragover=e=>{e.preventDefault();document.body.classList.add('over')};

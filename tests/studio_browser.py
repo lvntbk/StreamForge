@@ -25,6 +25,17 @@ def run():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto("http://127.0.0.1:8255/")
         wait_for(page, "!!navigator.serviceWorker.controller")
+        page.evaluate("""() => {
+          const event = new Event('beforeinstallprompt', {cancelable:true});
+          event.prompt = () => Promise.reject(new Error('Unavailable'));
+          window.dispatchEvent(event);
+        }""")
+        page.click("#install")
+        page.wait_for_selector("#guide[open]")
+        assert "Ana Ekrana Ekle" in page.inner_text("#guide")
+        page.click("#guide button")
+        page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
+        assert page.locator("#install").is_hidden()
         page.click("#language")
         assert page.locator("#choose").inner_text() == "Open video"
         page.click("#theme")

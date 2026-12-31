@@ -186,3 +186,15 @@ body[data-view=edit] #trim{margin-top:16px}
  .transport .clock{font-size:10px}
 }
 @media(max-width:359px){.clock #total{display:none}.clock{font-size:0!important}.clock #elapsed{font-size:11px}}
+#mix{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:12px;width:min(94vw,540px);padding:16px;max-height:92dvh;overflow:auto}
+#mix::backdrop{background:#000b}
+#scene{display:block;width:100%;max-height:32vh;object-fit:contain;background:black;margin:10px auto;position:sticky;top:0;z-index:2}
+#mix .row,#parts li{display:flex;align-items:center;gap:6px;justify-content:space-between;margin:8px 0}
+#mix button,#compose,#mixSave,#caption{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px;font-size:13px}
+#mix #renderMix{background:var(--accent);color:#161616}
+#parts{padding:0}
+#parts span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mix select{min-width:0}
+#caption,#compose{width:100%}
+#ink{min-width:40px;height:36px}
+#mix p{font-size:13px;line-height:1.5}

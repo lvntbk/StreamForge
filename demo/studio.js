@@ -39,7 +39,7 @@
   if(!promptEvent){el('guide').showModal();return}
   const event=promptEvent;
   promptEvent=null;
-  await event.prompt();
+  try{await event.prompt()}catch{el("guide").showModal()}
  };
  window.addEventListener('appinstalled',()=>el('install').hidden=true);
  if(matchMedia('(display-mode: standalone)').matches || navigator.standalone)el('install').hidden=true;

@@ -175,3 +175,17 @@ With the local demo server running, run
 and offline smoke test in Chromium. To test real MP4 exports, set
 `FFMPEG_CORE_DIR` to the local `@ffmpeg/core@0.12.10/dist/umd` directory
 and run `CHROMIUM_PATH=/usr/bin/chromium python tests/size_browser.py`.
+
+### Montage
+
+Open a local clip and choose **Klipleri birleştir · Yazı ve logo**. The first
+clip uses its selected time range. Append whole clips, reorder or remove them,
+and preview a shared caption and logo. Undo and redo apply within this dialog.
+The canvas uses the first video's aspect ratio and at most 1280 pixels on the
+long edge. Other clips fit with black bars. The mute setting applies globally.
+MP4 compression, crop, rotation and sharing presets apply to single exports only.
+
+Recording uses MediaRecorder in real time (MP4 or WebM depending on browser).
+Keep the tab visible and save before closing. Projects are temporary. Limit
+inputs to five videos totaling 100 MB and two minutes of playback. Test with
+`python tests/mix_browser.py` while serving the demo on port 8255.
