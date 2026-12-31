@@ -1,6 +1,7 @@
 // Translate interface text only. User files and numeric form values are untouched.
 (()=>{
  const phrases=new Map(Object.entries({
+ '5 saniye geri':'Back 5 seconds','5 saniye ileri':'Forward 5 seconds','Dönüştür':'Convert','Kesmek veya dönüştürmek için cihazından bir video seç.':'Choose a video from your device to trim or convert it.',
  'StreamForge · Video paneli':'StreamForge · Video dashboard',
  'Uygulamayı kur':'Install app','Tema değiştir':'Switch theme','Video seç':'Open video',
  'Ana ekrana ekle':'Add to home screen','Kapat':'Close',
@@ -10,7 +11,7 @@
  'Yükleniyor':'Loading','Hazır':'Ready','Oynatılamadı':'Playback failed','Oynatılıyor':'Playing','Duraklatıldı':'Paused','Bitti':'Ended',
  'Bağlantı hatası':'Network error','Desteklenmiyor':'Unsupported','Açılamadı':'Invalid video',
  'YEREL VİDEO':'LOCAL VIDEO','Videoyu oynat':'Play video','Gün batımı animasyonu':'Sunset animation','Renkli dalga animasyonu':'Animated waves',
- 'Oynatma hızı':'Playback speed','Kare al':'Save frame','Resim içinde resim':'Picture in picture','Tam ekran':'Full screen',
+ 'Videoda ilerle':'Seek','Oynat':'Play','Duraklat':'Pause','Oynatma hızı':'Playback speed','Kare al':'Save frame','Resim içinde resim':'Picture in picture','Tam ekran':'Full screen',
  'Klip aralığı':'Clip range','Başlangıç (sn)':'Start (s)','Bitiş (sn)':'End (s)','Başlangıcı ayarla':'Adjust start','Bitişi ayarla':'Adjust end',
  'Aralığı oynat':'Play selection','Tüm video':'Full video','Görüntü kalitesi':'Video quality','Kalite seçimi':'Quality selection','Otomatik':'Auto',
  'Ağ simülasyonu':'Network simulation','Gerçek bağlantı':'Actual connection','Çözünürlük':'Resolution','Video kodeği':'Video codec','Kare hızı':'Frame rate','Segment süresi':'Segment length','Video süresi':'Video duration',

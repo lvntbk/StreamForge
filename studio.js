@@ -30,10 +30,6 @@
    else v.webkitEnterFullscreen();
   }catch{notice('Tam ekran için oynatıcı kontrollerini kullan.')}
  };
- el('edit').onclick=()=>{
-  if(el('local').hidden)el('file').click();
-  else el('local').scrollIntoView();
- };
  let promptEvent;
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
