@@ -9,7 +9,7 @@ function paint(panel,value){
  output.textContent=Number.isFinite(value)?value.toLocaleString('tr-TR',{maximumFractionDigits:2}):'—';
  const max=Math.max(1,...values);
  ctx.clearRect(0,0,480,92);
- ctx.strokeStyle='#ffffff16';
+ ctx.strokeStyle=getComputedStyle(card).getPropertyValue('--line').trim();
  ctx.lineWidth=1;
  for(let y=12;y<92;y+=24){
   ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(480,y);ctx.stroke();

@@ -1,12 +1,12 @@
-const sunset=new URLSearchParams(location.search).get('clip')==='sunset';
+const sunset=new URLSearchParams(location.search).get('clip')!=='wave';
 const folder=sunset?'sunset':'hls';
 document.querySelectorAll('.clip')[Number(sunset)].setAttribute('aria-current','page');
 const v=document.querySelector('video'),buttons=[...document.querySelectorAll('nav button')],master=folder+'/master.m3u8';
-if(sunset){
- document.querySelector('h1').textContent='Gün batımı';
- document.querySelector('aside .row:last-child b').textContent='12 sn';
- v.poster='sunset.jpg';
- v.setAttribute('aria-label','Gün batımı animasyonu');
+if(!sunset){
+ document.querySelector('h1').textContent='Dalga hareketi';
+ document.querySelector('#duration').textContent='16 sn';
+ v.poster='poster.jpg';
+ v.setAttribute('aria-label','Renkli dalga animasyonu');
 }
 v.onresize=()=>{if(v.videoHeight)document.querySelector('#res').textContent=v.videoWidth+' × '+v.videoHeight};
 const start=document.querySelector('#start'), statusText=document.querySelector('#status');

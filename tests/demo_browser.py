@@ -11,6 +11,9 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto("http://127.0.0.1:8255/")
+    page.click("[data-tab=stats]")
+    assert page.locator("#analytics").is_visible()
+    page.click("[data-tab=player]")
     page.locator("#start").click()
     wait_for(page, "document.querySelector('video').currentTime > 0.1")
     for profile, height in (("1.2", 360), ("20", 1080)):

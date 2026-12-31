@@ -97,9 +97,11 @@
   localMetrics();
   document.querySelector('aside').hidden=true;
   el('local').hidden=false;
+  document.dispatchEvent(new Event("sourcechange"));
   document.querySelector('.clip[aria-current]')?.removeAttribute('aria-current');
   document.querySelector('small').textContent='YEREL VİDEO';
   document.querySelector('h1').textContent=file.name;
+  el('local').append(el('note'));
   el('note').textContent='Dosya cihazında kalır. Çözünürlük kaynaktan büyükse video büyütülmez.';
   el('size').textContent=(file.size/1e6).toLocaleString('tr-TR',{maximumFractionDigits:3})+' MB';
   el('dimensions').textContent=el('length').textContent='—';
