@@ -204,3 +204,10 @@ body[data-view=edit] #trim{margin-top:16px}
 #clearCaption{flex-shrink:0}
 #logoName{overflow-wrap:anywhere}
 #logoStatus:empty{display:none}
+#resumeMix{margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:6px}
+#mixSeek{display:block;width:100%;margin:6px 0}
+#mix details{margin:10px 0}
+#mix summary{cursor:pointer}
+#mix .row label{flex:1;min-width:0}
+#clipTrim{padding:8px;border:1px solid var(--line);border-radius:6px;margin:8px 0}
+#mix [role=status]:empty{display:none}

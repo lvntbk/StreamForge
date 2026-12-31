@@ -186,6 +186,14 @@ long edge. Other clips fit with black bars. The mute setting applies globally.
 MP4 compression, crop, rotation and sharing presets apply to single exports only.
 
 Recording uses MediaRecorder in real time (MP4 or WebM depending on browser).
-Keep the tab visible and save before closing. Projects are temporary. Limit
-inputs to five videos totaling 100 MB and two minutes of playback. Test with
+Keep the tab visible and download the recording before closing. Use **Kes**
+next to a clip to set its own start and end. Text and logo ranges use montage
+time. An empty end shows the layer through the end of the montage.
+
+Choose **Taslağı cihazda sakla** to keep one draft in browser storage. It
+includes original clips, the logo and edit settings. The app then saves
+changes automatically. Wait for the saved message before leaving. Reopen it
+with **Taslağa devam et**, or remove it with **Taslağı sil**. Clearing browser
+data removes the draft. Inputs are limited to five videos totaling 100 MB and
+two minutes of selected playback. Test with
 `python tests/mix_browser.py` while serving the demo on port 8255.
