@@ -1,5 +1,12 @@
-name: Pipeline tests
-on: [push, pull_request]
+name: Test and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -44,3 +51,91 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m unittest discover -s tests -v
       - run: python tests/http_smoke.py
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Test the static demo
+        run: |
+          python -m http.server 8255 --bind 127.0.0.1 --directory demo > "$RUNNER_TEMP/demo.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused http://127.0.0.1:8255/ -o /dev/null
+          python tests/demo_browser.py
+          python tests/studio_browser.py
+          python tests/mix_browser.py
+          python tests/mix_draft_browser.py
+  package-pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [sqlite, postgres, browser]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      enabled: ${{ steps.source.outputs.enabled }}
+    steps:
+      - name: Check the Pages source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          if [ "$build_type" = workflow ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Select GitHub Actions as the Pages source to enable automatic deployment."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.source.outputs.enabled == 'true'
+        with:
+          persist-credentials: false
+      - name: Package the committed demo
+        if: steps.source.outputs.enabled == 'true'
+        run: |
+          mkdir site
+          git archive HEAD:demo | tar -x -C site
+          printf '%s\n' "$GITHUB_SHA" > site/revision.txt
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.source.outputs.enabled == 'true'
+        with:
+          path: site
+  deploy-pages:
+    if: needs.package-pages.outputs.enabled == 'true'
+    needs: package-pages
+    outputs:
+      page_url: ${{ steps.deploy.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+  verify-pages:
+    needs: deploy-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the deployed revision, app shell and sample stream
+        env:
+          SITE_URL: ${{ needs.deploy-pages.outputs.page_url }}
+        run: python3 scripts/check-pages.py "$SITE_URL" "$GITHUB_SHA"

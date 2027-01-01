@@ -116,7 +116,7 @@ HLS.js 1.6.13 is vendored with its Apache-2.0 license. Demo video is generated l
 ## Static player demo
 
 [Open the GitHub Pages player](https://lvntbk.github.io/StreamForge/). Edit
-`demo/` on `main`. The `gh-pages` branch is a release copy of that directory.
+`demo/` on `main`. GitHub Actions publishes the committed demo.
 Run `python -m http.server 8255 --bind 127.0.0.1 --directory demo` for local testing.
 The static gallery uses pre-encoded samples. Files selected by visitors stay
 in their browser. MP4 export downloads the integrity-pinned FFmpeg engine
@@ -136,9 +136,14 @@ show buffer and rendered frame rate only.
 With the server running, use `CHROMIUM_PATH=/usr/bin/chromium python tests/demo_browser.py`
 with Playwright installed to test the dashboard.
 
-After testing and pushing main, run `./scripts/publish-demo.sh` to publish.
-It uses the Git tree from origin/main, ignores local files and skips unchanged
-releases. Everything committed under `demo/` is public. Keep private media,
+Push to `main` to start the **Test and publish** workflow. SQLite,
+PostgreSQL and Chromium checks must pass before it uploads and deploys the
+committed `demo/` directory. To enable deployment, select **GitHub Actions**
+under **Settings → Pages → Source** and allow **main** under **Settings →
+Environments → github-pages → Deployment branches and tags**. Run **Test and
+publish** on `main` from the Actions tab to verify the setup. The workflow checks the deployed commit in `revision.txt`, the app
+shell, manifest and sample stream. Pull requests run the same tests.
+Everything committed under `demo/` is public. Keep private media,
 configuration, test fixtures and credentials outside that directory.
 
 ### Mobile studio

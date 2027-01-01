@@ -1,4 +1,5 @@
 """Verify saved montage, per-clip trim and timed overlays in Chromium."""
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -16,7 +17,7 @@ def frame(path, seconds):
 
 
 with tempfile.TemporaryDirectory() as directory, sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path="/usr/bin/chromium")
+    browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     page = browser.new_page(viewport={"width": 375, "height": 812})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))

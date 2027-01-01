@@ -1,4 +1,5 @@
 """Run with demo served at localhost:8255 and Chromium installed."""
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -6,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from demo_wait import wait_for
 
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     page = browser.new_page(viewport={"width": 375, "height": 812})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
