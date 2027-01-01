@@ -1,6 +1,6 @@
 // Cache only interface assets. Exclude private files, media and external requests.
 const prefix='streamforge-'+self.registration.scope+'-';
-const cacheKey=prefix+'studio-7';
+const cacheKey=prefix+'studio-8';
 const shell=['./','player.css','studio.css','player.js','local.js','mix.js','mix-draft.js','inter.woff2','inter-ext.woff2','panels.js','studio.js','timeline.js','sunset/strip.jpg','hls/strip.jpg','language.js','metrics.js',
  'convert.js','hls.min.js','app.webmanifest','icon.svg','icon-192.png','icon-512.png','poster.jpg','sunset.jpg'];
 const allowed=new Set(shell.map(path=>new URL(path,self.registration.scope).href));

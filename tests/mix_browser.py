@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     def preview():
         return page.locator("#scene").evaluate("canvas => canvas.toDataURL()")
 
+    wait_for(page, "document.querySelector('#scene').getContext('2d').getImageData(0, 0, 1, 1).data[0] > 180")
     without_logo = preview()
     page.set_input_files("#imageFile", "demo/icon-192.png")
     page.wait_for_selector("#unbrand:enabled")

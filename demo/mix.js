@@ -100,7 +100,8 @@ function openMix(file,startAt,endAt,muted,draft){
    const length=clip.end-clip.start;
    if(previewTime<offset+length||index===state.clips.length-1){
     active=clip.video;
-    active.currentTime=Math.min(clip.end,clip.start+previewTime-offset);
+    const targetTime=Math.min(clip.end,clip.start+previewTime-offset);
+    if(Math.abs(active.currentTime-targetTime)>0.001)active.currentTime=targetTime;
     break;
    }
    offset+=length;
