@@ -201,7 +201,13 @@
 <div class="row"><button id="saveMixDraft">Taslağı cihazda sakla</button><button id="deleteMixDraft" hidden>Taslağı sil</button></div>
 <p id="draftStatus" role="status"></p>
 <p>Her klibin kesimini ayrı ayarlayabilirsin. Bir montaj en fazla 5 klip, 100 MB ve 2 dakika olabilir. Kayıt sırasında ekranı açık tut.</p>
-<button id="renderMix">Montajı kaydet</button> <a id="mixSave" hidden></a>
+<button id="renderMix">Montajı kaydet</button>
+<div id="mixOutput" hidden>
+<a id="mixSave" hidden></a>
+<button id="mixShare" hidden>Paylaş</button>
+<button id="mixMp4" hidden>MP4’e dönüştür</button>
+<p id="mixOutputStatus" role="status"></p>
+</div>
 <p id="mixStatus" role="status"></p>
 </dialog>
 <script src="mix-draft.js" defer></script>

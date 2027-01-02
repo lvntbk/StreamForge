@@ -46,11 +46,93 @@ function openMix(file,startAt,endAt,muted,draft){
  const mime=supported&&['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
  $('renderMix').textContent=mime?(mime.includes('mp4')?'MP4':'WebM')+' · Montajı kaydet':'Montajı kaydet';
  function url(blob){const u=URL.createObjectURL(blob);urls.push(u);return u}
+ const shareButton=$('mixShare'),mp4Button=$('mixMp4');
+ const outputStatus=text=>$('mixOutputStatus').textContent=text;
+ let outputFile,conversion,conversionTimeout,sharing=false;
+ function stopConversion(){
+  clearTimeout(conversionTimeout);
+  conversion?.terminate();
+  conversion=null;
+  mp4Button.textContent='MP4’e dönüştür';
+ }
  function clear(){
   downloadRevision++;
-  if(save.href)URL.revokeObjectURL(save.href);
-  save.removeAttribute('href');save.hidden=true;status('');
+  stopConversion();
+  if(save.hasAttribute('href'))URL.revokeObjectURL(save.href);
+  outputFile=null;
+  sharing=false;
+  save.removeAttribute('href');
+  save.hidden=shareButton.hidden=mp4Button.hidden=$('mixOutput').hidden=true;
+  outputStatus('');
+  status('');
  }
+ function setOutput(blob){
+  if(save.hasAttribute('href'))URL.revokeObjectURL(save.href);
+  const mp4=blob.type==='video/mp4';
+  const extension=mp4?'mp4':'webm';
+  outputFile=new File([blob],'StreamForge.'+extension,{type:blob.type});
+  save.href=URL.createObjectURL(outputFile);
+  save.download=outputFile.name;
+  save.textContent=mp4?'MP4 indir':'WebM indir';
+  save.hidden=$('mixOutput').hidden=false;
+  shareButton.hidden=true;
+  shareButton.disabled=sharing=false;
+  try{
+   shareButton.hidden=!(navigator.share&&navigator.canShare?.({files:[outputFile]}));
+  }catch{}
+  mp4Button.hidden=mp4;
+  outputStatus(mp4?'':'MP4 dönüştürme motoru internet bağlantısı gerektirir.');
+ }
+ shareButton.onclick=async()=>{
+  if(!outputFile||sharing)return;
+  const file=outputFile;
+  sharing=shareButton.disabled=true;
+  try{
+   await navigator.share({files:[file]});
+  }catch(error){
+   if(outputFile===file&&error.name!=='AbortError')outputStatus('Paylaşım açılamadı. Videoyu indirebilirsin.');
+  }finally{
+   if(outputFile===file)sharing=shareButton.disabled=false;
+  }
+ };
+ mp4Button.onclick=()=>{
+  if(conversion){
+   stopConversion();
+   outputStatus('MP4 dönüştürme iptal edildi.');
+   return;
+  }
+  if(outputFile?.type!=='video/webm')return;
+  const original=outputFile;
+  function failed(message){
+   stopConversion();
+   outputStatus(message);
+  }
+  try{
+   conversion=new Worker('convert.js');
+   const worker=conversion;
+   mp4Button.textContent='Dönüştürmeyi iptal et';
+   outputStatus('MP4 hazırlanıyor…');
+   worker.onerror=()=>{
+    if(conversion===worker)failed('MP4 hazırlanamadı. WebM dosyasını indirebilirsin.');
+   };
+   worker.onmessage=({data})=>{
+    if(conversion!==worker||outputFile!==original)return;
+    if(data.error){
+     failed(data.error);
+    }else if(data.data){
+     stopConversion();
+     setOutput(new Blob([data.data],{type:'video/mp4'}));
+     outputStatus('MP4 hazır.');
+    }
+   };
+   conversionTimeout=setTimeout(()=>{
+    if(conversion===worker)failed('MP4 dönüştürme zaman aşımına uğradı. WebM dosyasını indirebilirsin.');
+   },300000);
+   worker.postMessage({file:original,montage:true});
+  }catch{
+   failed('MP4 hazırlanamadı. WebM dosyasını indirebilirsin.');
+  }
+ };
  function controls(){
   $('tools').disabled=busy||loading;
   $('undo').disabled=busy||loading||!past.length;
@@ -335,9 +417,7 @@ function openMix(file,startAt,endAt,muted,draft){
     recorder.onerror=fail;
     recorder.onstop=()=>{
      if(closed||outputRevision!==downloadRevision||!chunks.length)return;
-     const ext=mime.includes('mp4')?'mp4':'webm';
-     save.href=URL.createObjectURL(new Blob(chunks,{type:mime.split(';')[0]}));
-     save.download='StreamForge.'+ext;save.textContent=ext.toUpperCase()+' indir';save.hidden=false;
+     setOutput(new Blob(chunks,{type:mime.includes('mp4')?'video/mp4':'video/webm'}));
     };
    }
    let index=0;

@@ -191,7 +191,11 @@ long edge. Other clips fit with black bars. The mute setting applies globally.
 MP4 compression, crop, rotation and sharing presets apply to single exports only.
 
 Recording uses MediaRecorder in real time (MP4 or WebM depending on browser).
-Keep the tab visible and download the recording before closing. Use **Kes**
+Keep the tab visible while recording. Download the result or use **Paylaş**
+to open the system share menu where file sharing is supported. When recording
+produces WebM, **MP4’e dönüştür** creates an H.264/AAC MP4 on the device.
+Conversion downloads the FFmpeg engine and leaves the original WebM available
+until it succeeds. Download or share before closing. Use **Kes**
 next to a clip to set its own start and end. Text and logo ranges use montage
 time. An empty end shows the layer through the end of the montage.
 
@@ -201,4 +205,5 @@ changes automatically. Wait for the saved message before leaving. Reopen it
 with **Taslağa devam et**, or remove it with **Taslağı sil**. Clearing browser
 data removes the draft. Inputs are limited to five videos totaling 100 MB and
 two minutes of selected playback. Test with
-`python tests/mix_browser.py` while serving the demo on port 8255.
+`python tests/mix_browser.py` while serving the demo on port 8255. Set
+`FFMPEG_CORE_DIR` as described above to also verify the WebM-to-MP4 fallback.

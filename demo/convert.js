@@ -5,15 +5,21 @@ async function asset(ext,hash){
  if(!response.ok)throw Error('download');
  return response.arrayBuffer();
 }
-onmessage=async({data:{file,height,crf,targetMB=0,format,begin,end,rotation,crop,mute}})=>{
- if(![360,720,1080].includes(height)||![24,28,33].includes(crf)||!(file instanceof File) || !file.size || file.size>100e6){
+function sendFile(ff,path){
+ const data=ff.FS.readFile(path);
+ if(!data.length)throw Error('empty');
+ postMessage({data},[data.buffer]);
+}
+onmessage=async({data:{file,height,crf,targetMB=0,format,begin,end,rotation,crop,mute,montage=false}})=>{
+ if(!(file instanceof File)||!file.size||file.size>100e6||
+    (montage===true?file.type!=='video/webm':![360,720,1080].includes(height)||![24,28,33].includes(crf))){
   postMessage({error:'Geçersiz dosya veya dosya boyutu.'});
   return;
  }
- if(![0,10,25,50].includes(targetMB)||(targetMB!==0&&format!=='mp4')||
+ if(montage!==true&&(![0,10,25,50].includes(targetMB)||(targetMB!==0&&format!=='mp4')||
     !['mp4','mp3','gif'].includes(format)||![0,90,180,270].includes(rotation)||
     !['original','square','wide','portrait'].includes(crop)||!Number.isFinite(begin)||
-    !Number.isFinite(end)||begin<0||end>120||end<=begin||(format==='gif'&&end-begin>10)){
+    !Number.isFinite(end)||begin<0||end>120||end<=begin||(format==='gif'&&end-begin>10))){
   postMessage({error:'Geçersiz düzenleme ayarları.'});
   return;
  }
@@ -29,6 +35,16 @@ onmessage=async({data:{file,height,crf,targetMB=0,format,begin,end,rotation,crop
   loaded=true;
   postMessage({status:'Dönüştürülüyor…'});
   ff.FS.writeFile('input',new Uint8Array(await file.arrayBuffer()));
+  if(montage===true){
+   const target='montage.mp4';
+   ff.exec('-protocol_whitelist','file','-format_whitelist','matroska,webm','-i','input',
+    '-map','0:v:0','-map','0:a:0?','-map_metadata','-1','-map_chapters','-1',
+    '-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf','24',
+    '-threads','1','-c:a','aac','-b:a','128k','-movflags','+faststart',target);
+   if(ff.ret!==0)throw Error('encoding');
+   sendFile(ff,target);
+   return;
+  }
   const duration=end-begin;
   ff.setProgress(({time})=>{
    if(time>0)postMessage({progress:Math.min(99,Math.floor(time/10000/duration))});
@@ -79,9 +95,7 @@ onmessage=async({data:{file,height,crf,targetMB=0,format,begin,end,rotation,crop
    postMessage({error:'Boyut sınırı aşıldı. Klibi kısalt veya daha yüksek bir sınır seç.'});
    return;
   }
-  const data=ff.FS.readFile(target);
-  if(!data.length)throw Error('empty');
-  postMessage({data},[data.buffer]);
+  sendFile(ff,target);
  }catch(e){
   console.error(e);
   postMessage({error:loaded?'Dönüştürme başarısız. Daha küçük bir video dene.':'Dönüştürücü yüklenemedi. Bağlantını kontrol et.'});
